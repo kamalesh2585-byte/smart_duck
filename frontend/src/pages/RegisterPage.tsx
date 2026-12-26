@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { Warehouse } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { ApiError } from '../lib/api'
-import { Alert, Button, Card, Field, Input } from '../components/ui'
+import { Alert, BrandMark, Button, Card, Field, Input } from '../components/ui'
 
 export function RegisterPage() {
   const { user, register } = useAuth()
@@ -49,16 +48,18 @@ export function RegisterPage() {
     setForm((current) => ({ ...current, [key]: event.target.value }))
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-canvas p-6">
-      <div className="w-full max-w-md">
-        <Link to="/login" className="mb-6 inline-flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded bg-ink text-white">
-            <Warehouse className="h-4 w-4" />
-          </div>
-          <span className="text-base font-semibold text-ink">Dockline</span>
+    <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-6 py-10">
+      <div className="w-full max-w-[440px] animate-fade-in">
+        <Link to="/login" className="mb-7 inline-flex items-center gap-2.5">
+          <BrandMark />
+          <span className="text-[15.5px] font-semibold tracking-tight text-ink">Dockline</span>
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">Create a driver account</h1>
-        <p className="mt-1 text-sm text-muted">Register to book delivery and collection slots.</p>
+        <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink">
+          Create a driver account
+        </h1>
+        <p className="mt-1.5 text-[13.5px] text-muted">
+          Register to book delivery and collection slots at the warehouse.
+        </p>
         <Card className="mt-6">
           <form onSubmit={(event) => void submit(event)} className="space-y-4">
             {error && <Alert type="error">{error}</Alert>}
@@ -103,7 +104,7 @@ export function RegisterPage() {
             </Button>
           </form>
         </Card>
-        <p className="mt-5 text-center text-xs text-muted">
+        <p className="mt-6 text-center text-[13px] text-muted">
           Already registered?{' '}
           <Link to="/login" className="font-medium text-accent hover:underline">
             Sign in

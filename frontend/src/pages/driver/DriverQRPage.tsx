@@ -2,8 +2,17 @@ import { useState } from 'react'
 import { Download, QrCode } from 'lucide-react'
 import { useLiveData } from '../../hooks/useLiveData'
 import { api } from '../../lib/api'
-import { formatDateTime } from '../../lib/format'
-import { Alert, Button, Card, DataTable, EmptyState, Select, Spinner } from '../../components/ui'
+import { formatDateTime, operationLabel } from '../../lib/format'
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Select,
+  Spinner,
+} from '../../components/ui'
 import { PageHeader } from '../../components/domain/PageHeader'
 import type { QRCode } from '../../types'
 
@@ -50,14 +59,15 @@ export function DriverQRPage() {
       ) : eligible.length === 0 ? (
         <Card>
           <EmptyState
+            icon={<QrCode className="h-5 w-5" />}
             title="No active QR passes"
             description="Confirm a booking to receive a check-in pass."
           />
         </Card>
       ) : (
         <div className="grid gap-6 lg:grid-cols-3">
-          <Card title="Select booking" className="lg:col-span-2">
-            <div className="mb-4 max-w-xs">
+          <Card title="Appointment details" className="lg:col-span-2">
+            <div className="mb-5 max-w-md">
               <label className="label" htmlFor="qr-booking">
                 Booking
               </label>
@@ -76,62 +86,74 @@ export function DriverQRPage() {
             {booking && (
               <DataTable headers={['Field', 'Value']}>
                 <tr>
-                  <td>Booking reference</td>
+                  <td className="text-muted">Booking reference</td>
                   <td className="mono font-medium text-ink">{booking.reference}</td>
                 </tr>
                 <tr>
-                  <td>Truck</td>
-                  <td className="mono">
-                    {booking.truck_registration} ({booking.truck_type})
+                  <td className="text-muted">Truck</td>
+                  <td className="mono text-ink">
+                    {booking.truck_registration}{' '}
+                    <span className="font-sans text-muted">({booking.truck_type})</span>
                   </td>
                 </tr>
                 <tr>
-                  <td>Slot</td>
-                  <td className="mono">
+                  <td className="text-muted">Slot</td>
+                  <td className="tabular text-ink">
                     {booking.slot_date} · {booking.slot_start_time} – {booking.slot_end_time}
                   </td>
                 </tr>
                 <tr>
-                  <td>Operation</td>
-                  <td>{booking.operation_type}</td>
+                  <td className="text-muted">Operation</td>
+                  <td className="text-ink">{operationLabel(booking.operation_type)}</td>
                 </tr>
                 <tr>
-                  <td>Status</td>
-                  <td>{booking.status.replace(/_/g, ' ')}</td>
+                  <td className="text-muted">Status</td>
+                  <td>
+                    <Badge value={booking.status} dot />
+                  </td>
                 </tr>
               </DataTable>
             )}
           </Card>
 
-          <Card title="QR pass" subtitle="Valid within the check-in window">
-            {loading ? (
-              <Spinner />
-            ) : error ? (
-              <Alert type="error">{error}</Alert>
-            ) : qr ? (
-              <div className="flex flex-col items-center">
-                <div className="rounded-md border border-line bg-white p-3">
-                  <img
-                    src={qr.image_data_url}
-                    alt={`QR check-in code for ${qr.booking_reference}`}
-                    className="h-52 w-52"
-                  />
-                </div>
-                <p className="mono mt-4 text-xs font-medium text-ink">{qr.booking_reference}</p>
-                <p className="mono mt-1 text-[11px] text-muted">{qr.token}</p>
-                {qr.valid_until && (
-                  <p className="mt-3 text-center text-xs text-muted">
-                    Valid until {formatDateTime(qr.valid_until)}
+          <Card className="overflow-hidden" padded={false}>
+            <div className="border-b border-line bg-subtle px-5 py-3.5">
+              <h2 className="card-title">Gate pass</h2>
+              <p className="mt-0.5 text-xs text-muted">Valid within the check-in window</p>
+            </div>
+            <div className="p-5">
+              {loading ? (
+                <Spinner />
+              ) : error ? (
+                <Alert type="error">{error}</Alert>
+              ) : qr ? (
+                <div className="flex flex-col items-center">
+                  <div className="rounded-xl border border-line bg-white p-4 shadow-card">
+                    <img
+                      src={qr.image_data_url}
+                      alt={`QR check-in code for ${qr.booking_reference}`}
+                      className="h-52 w-52"
+                    />
+                  </div>
+                  <p className="mono mt-4 text-[13px] font-semibold text-ink">
+                    {qr.booking_reference}
                   </p>
-                )}
-                <Button variant="primary" size="sm" className="mt-4 w-full" onClick={download}>
-                  <Download className="h-3.5 w-3.5" /> Download PNG
-                </Button>
-                <p className="mt-3 flex items-center gap-1.5 text-[11px] text-muted">
-                  <QrCode className="h-3.5 w-3.5" /> Single-use · invalidated on cancellation
-                </p>
-              </div>
-            ) : null}
+                  <p className="mono mt-1 max-w-full truncate text-[11px] text-muted">{qr.token}</p>
+                  {qr.valid_until && (
+                    <p className="mt-2.5 text-center text-xs text-muted">
+                      Valid until {formatDateTime(qr.valid_until)}
+                    </p>
+                  )}
+                  <div className="my-5 w-full border-t border-dashed border-line-strong" />
+                  <Button variant="primary" className="w-full" onClick={download}>
+                    <Download className="h-4 w-4" /> Download PNG
+                  </Button>
+                  <p className="mt-3 flex items-center gap-1.5 text-[11px] text-muted">
+                    <QrCode className="h-3.5 w-3.5" /> Single-use · invalidated on cancellation
+                  </p>
+                </div>
+              ) : null}
+            </div>
           </Card>
         </div>
       )}

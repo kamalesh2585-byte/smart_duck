@@ -94,10 +94,10 @@ export function AdminSettingsPage() {
               </Select>
             </Field>
             {warehouse && (
-              <div className="mt-4">
+              <div className="mt-5 border-t border-line pt-4">
                 <KeyValue
                   items={[
-                    { label: 'Code', value: warehouse.code },
+                    { label: 'Code', value: <span className="mono">{warehouse.code}</span> },
                     { label: 'Timezone', value: warehouse.timezone },
                     {
                       label: 'Operating days',
@@ -110,7 +110,7 @@ export function AdminSettingsPage() {
           </Card>
           {warehouse && (
             <Card title="General & slot rules" className="lg:col-span-2">
-              <div className="space-y-4">
+              <div className="space-y-5">
                 {error && <Alert type="error">{error}</Alert>}
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field labelText="Name">
@@ -148,7 +148,7 @@ export function AdminSettingsPage() {
                     </Field>
                   </div>
                 </div>
-                <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2 lg:grid-cols-3">
                   <Field labelText="Slot duration (min)">
                     <Input
                       type="number"
@@ -208,9 +208,11 @@ export function AdminSettingsPage() {
                     />
                   </Field>
                 </div>
-                <Button variant="primary" loading={busy} onClick={() => void save()}>
-                  Save changes
-                </Button>
+                <div className="flex justify-end border-t border-line pt-4">
+                  <Button variant="primary" loading={busy} onClick={() => void save()}>
+                    Save changes
+                  </Button>
+                </div>
               </div>
             </Card>
           )}

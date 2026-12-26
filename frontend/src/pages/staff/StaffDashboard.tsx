@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ClipboardCheck, Clock, Layers, ScanLine, Truck } from 'lucide-react'
+import { ArrowUpRight, ClipboardCheck, Clock, Layers, ScanLine, Truck } from 'lucide-react'
 import { useLiveData } from '../../hooks/useLiveData'
 import { api } from '../../lib/api'
 import { Button, Card, Spinner, StatCard } from '../../components/ui'
@@ -33,14 +33,14 @@ export function StaffDashboard() {
         description="Live dock assignments, check-ins and queue progression."
         actions={
           <>
-            <Link to="/staff/verify">
-              <Button variant="primary">
-                <ScanLine className="h-4 w-4" /> QR check-in
-              </Button>
-            </Link>
             <Link to="/staff/docks">
               <Button variant="secondary">
                 <Layers className="h-4 w-4" /> Dock board
+              </Button>
+            </Link>
+            <Link to="/staff/verify">
+              <Button variant="primary">
+                <ScanLine className="h-4 w-4" /> QR check-in
               </Button>
             </Link>
           </>
@@ -78,8 +78,11 @@ export function StaffDashboard() {
         title="Live queue"
         subtitle="Ordered by priority and arrival time"
         action={
-          <Link to="/staff/queue" className="text-xs font-medium text-accent hover:underline">
-            Manage queue
+          <Link
+            to="/staff/queue"
+            className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+          >
+            Manage queue <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         }
       >
@@ -98,8 +101,11 @@ export function StaffDashboard() {
         title="Active bookings"
         subtitle="Check in, start and complete operations"
         action={
-          <Link to="/staff/queue" className="text-xs font-medium text-accent hover:underline">
-            All active
+          <Link
+            to="/staff/queue"
+            className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+          >
+            All active <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         }
       >

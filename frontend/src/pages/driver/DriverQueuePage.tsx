@@ -35,7 +35,7 @@ export function DriverQueuePage() {
         </div>
       ) : (
         <Card>
-          <p className="text-sm text-muted">
+          <p className="text-[13.5px] text-muted">
             You are not currently in an active queue. Check in with your QR pass at the gate to
             join.
           </p>
@@ -56,8 +56,9 @@ export function DriverQueuePage() {
         )}
       </Card>
       {position && (
-        <div className="mt-4 flex items-center gap-2 text-xs text-muted">
-          Current status: <Badge value={position.status} dot />
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted">
+          <span>Current status:</span>
+          <Badge value={position.status} dot />
           <span>· Last updated {new Date(position.last_updated).toLocaleTimeString()}</span>
         </div>
       )}

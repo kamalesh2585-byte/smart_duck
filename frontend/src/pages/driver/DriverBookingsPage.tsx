@@ -98,7 +98,7 @@ export function DriverBookingsPage() {
             <Select
               value={status}
               onChange={(event) => setStatus(event.target.value)}
-              className="max-w-xs"
+              className="w-48"
               aria-label="Filter by status"
             >
               <option value="">All statuses</option>
@@ -157,7 +157,7 @@ export function DriverBookingsPage() {
           </>
         }
       >
-        <p className="text-sm text-charcoal">
+        <p className="text-[13.5px] leading-relaxed text-charcoal">
           Cancelling releases the booked slot capacity and invalidates the QR check-in pass. This
           cannot be undone.
         </p>

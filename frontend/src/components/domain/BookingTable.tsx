@@ -43,33 +43,42 @@ export function BookingTable({
           className={onRowClick ? 'cursor-pointer' : undefined}
           onClick={onRowClick ? () => onRowClick(booking) : undefined}
         >
-          <td className="mono font-medium text-ink">{booking.reference}</td>
-          {showDriver && <td>{booking.driver_name}</td>}
+          <td className="mono whitespace-nowrap text-[12.5px] font-medium text-ink">
+            {booking.reference}
+          </td>
+          {showDriver && <td className="whitespace-nowrap text-ink">{booking.driver_name}</td>}
           <td>
-            <span className="mono font-medium text-ink">{booking.truck_registration}</span>
+            <span className="mono text-[12.5px] font-medium text-ink">
+              {booking.truck_registration}
+            </span>
             <span className="block text-xs text-muted">{booking.truck_type}</span>
           </td>
-          <td>
-            <span className="mono text-ink">{formatDate(booking.slot_date)}</span>
-            <span className="block text-xs text-muted">
+          <td className="whitespace-nowrap">
+            <span className="tabular font-medium text-ink">{formatDate(booking.slot_date)}</span>
+            <span className="tabular block text-xs text-muted">
               {formatShortTime(booking.slot_start_time)} – {formatShortTime(booking.slot_end_time)}
             </span>
           </td>
-          <td>{operationLabel(booking.operation_type)}</td>
+          <td className="whitespace-nowrap">{operationLabel(booking.operation_type)}</td>
           <td>
             <Badge value={booking.status} dot />
           </td>
-          <td className="mono">{booking.dock_number ?? '—'}</td>
-          <td>
+          <td className="mono text-[12.5px] text-ink">{booking.dock_number ?? '—'}</td>
+          <td className="whitespace-nowrap">
             {booking.queue_position ? (
-              <span className="mono text-ink">
-                #{booking.queue_position} · {formatWait(booking.estimated_wait_minutes)}
+              <span className="tabular text-[12.5px] text-ink">
+                <span className="font-medium">#{booking.queue_position}</span>
+                <span className="text-muted"> · {formatWait(booking.estimated_wait_minutes)}</span>
               </span>
             ) : (
               <span className="text-muted">—</span>
             )}
           </td>
-          {actions && <td onClick={(event) => event.stopPropagation()}>{actions(booking)}</td>}
+          {actions && (
+            <td className="whitespace-nowrap" onClick={(event) => event.stopPropagation()}>
+              {actions(booking)}
+            </td>
+          )}
         </tr>
       ))}
     </DataTable>

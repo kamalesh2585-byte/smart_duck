@@ -10,11 +10,20 @@
   }
 
   body {
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'tnum';
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color: #111827;
+    background-color: #f6f7f9;
+  }
+
+  ::selection {
+    background: #dbeafe;
+    color: #111827;
   }
 
   :focus-visible {
-    outline: 2px solid #356391;
+    outline: 2px solid #1a56db;
     outline-offset: 2px;
   }
 }
@@ -25,35 +34,39 @@
   }
 
   .card-header {
-    @apply flex items-center justify-between gap-3 border-b border-line px-5 py-3.5;
+    @apply flex items-center justify-between gap-4 border-b border-line px-5 py-4;
   }
 
   .card-title {
-    @apply text-sm font-semibold tracking-tight text-ink;
+    @apply text-[14px] font-semibold tracking-[-0.012em] text-ink;
   }
 
   .card-body {
     @apply p-5;
   }
 
+  .overline {
+    @apply text-[11px] font-medium text-muted;
+  }
+
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md border px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-md border px-3.5 py-2 text-[13px] font-medium leading-none whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-primary {
-    @apply btn border-accent bg-accent text-white hover:bg-accent-hover;
+    @apply btn border-accent bg-accent text-white shadow-control hover:border-accent-hover hover:bg-accent-hover active:translate-y-px disabled:active:translate-y-0;
   }
 
   .btn-secondary {
-    @apply btn border-line-strong bg-surface text-charcoal hover:bg-canvas;
+    @apply btn border-line-strong bg-surface text-ink shadow-control hover:border-gray-400 hover:bg-subtle active:translate-y-px disabled:active:translate-y-0;
   }
 
   .btn-ghost {
-    @apply btn border-transparent text-charcoal hover:bg-canvas;
+    @apply btn border-transparent bg-transparent text-charcoal hover:bg-gray-100 hover:text-ink;
   }
 
   .btn-danger {
-    @apply btn border-danger bg-danger text-white hover:opacity-90;
+    @apply btn border-danger bg-danger text-white shadow-control hover:bg-red-800 active:translate-y-px disabled:active:translate-y-0;
   }
 
   .btn-sm {
@@ -61,36 +74,56 @@
   }
 
   .input {
-    @apply w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent disabled:bg-canvas disabled:text-muted;
+    @apply w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-[13px] text-ink shadow-[0_1px_1px_rgba(17,24,39,0.02)] placeholder:text-gray-400 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-subtle disabled:text-muted;
   }
 
   .label {
-    @apply mb-1.5 block text-xs font-medium text-charcoal;
+    @apply mb-1.5 block text-[12.5px] font-medium text-charcoal;
   }
 
   .field-hint {
-    @apply mt-1 text-xs text-muted;
+    @apply mt-1.5 text-xs text-muted;
   }
 
   .table {
-    @apply w-full border-collapse text-left text-sm;
+    @apply w-full border-collapse text-left text-[13px];
   }
 
   .table thead th {
-    @apply border-b border-line bg-canvas/70 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted;
+    @apply whitespace-nowrap border-b border-line bg-subtle px-4 py-2.5 text-[11.5px] font-medium text-muted;
   }
 
   .table tbody td {
-    @apply border-b border-line px-4 py-3 align-middle text-charcoal;
+    @apply border-b border-gray-100 px-4 py-3.5 align-middle text-charcoal;
+  }
+
+  .table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .table tbody tr {
+    @apply transition-colors duration-100;
   }
 
   .table tbody tr:hover {
-    @apply bg-canvas/50;
+    @apply bg-gray-50/80;
   }
 
   .mono {
-    font-family: 'IBM Plex Sans', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     font-variant-numeric: tabular-nums;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Subtle architectural bay grid for auth/scanner dark surfaces */
+  .dock-grid {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
   }
 }
 
@@ -98,7 +131,13 @@
   width: 6px;
   height: 6px;
 }
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: #ccd3dc;
-  border-radius: 3px;
+  background: #d1d5db;
+  border-radius: 999px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
 }

@@ -101,6 +101,7 @@ export function statusTone(status: BookingStatus | DockStatus | QueueStatus | st
     case 'confirmed':
     case 'dock_assigned':
     case 'reserved':
+    case 'occupied':
     case 'loading':
     case 'unloading':
     case 'in_progress':
@@ -116,7 +117,6 @@ export function statusTone(status: BookingStatus | DockStatus | QueueStatus | st
     case 'duplicate':
     case 'expired':
     case 'wrong_time':
-    case 'occupied':
     case 'disabled':
       return 'danger'
     default:

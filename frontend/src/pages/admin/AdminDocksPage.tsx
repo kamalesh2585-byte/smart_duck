@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus, Wrench } from 'lucide-react'
 import { DockBoard } from '../staff/StaffDockBoard'
 import { Alert, Button, Card, Field, Input, Modal, Select } from '../../components/ui'
 import { PageHeader } from '../../components/domain/PageHeader'
@@ -64,7 +64,7 @@ export function AdminDocksPage() {
     <>
       <PageHeader
         title="Docks & capacity"
-        description="Manage dock inventory, compatibility rules and maintenance."
+        description="Manage dock inventory, compatibility rules and maintenance windows."
         actions={
           <Button variant="primary" onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4" /> Add dock
@@ -72,24 +72,31 @@ export function AdminDocksPage() {
         }
       />
       <DockBoard canManageDocks />
-      <Card className="mt-6" title="Scheduled maintenance">
+      <Card
+        className="mt-6"
+        title="Scheduled maintenance"
+        subtitle="Planned bay downtime windows"
+      >
         {maintenances && maintenances.length > 0 ? (
-          <div className="space-y-2 text-sm">
+          <div className="divide-y divide-gray-100 overflow-hidden rounded-lg border border-line">
             {maintenances.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded border border-line px-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-3 bg-surface px-4 py-3 text-[13px]"
               >
-                <span className="font-medium text-ink">Dock #{item.dock_id}</span>
-                <span className="text-xs text-charcoal">{item.reason}</span>
-                <span className="mono text-xs text-muted">
+                <div className="flex items-center gap-2.5">
+                  <Wrench className="h-4 w-4 text-warning" />
+                  <span className="mono font-medium text-ink">Dock #{item.dock_id}</span>
+                  <span className="text-charcoal">{item.reason}</span>
+                </div>
+                <span className="tabular text-xs text-muted">
                   {formatDateTime(item.start_at)} – {formatDateTime(item.end_at)}
                 </span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-muted">No maintenance windows scheduled.</p>
+          <p className="text-[13px] text-muted">No maintenance windows scheduled.</p>
         )}
       </Card>
 
@@ -133,6 +140,7 @@ export function AdminDocksPage() {
                 value={form.dock_number}
                 onChange={(e) => setForm((c) => ({ ...c, dock_number: e.target.value }))}
                 placeholder="D-06"
+                className="mono"
               />
             </Field>
             <Field labelText="Dock type">
@@ -149,10 +157,11 @@ export function AdminDocksPage() {
               />
             </Field>
           </div>
-          <div className="flex gap-5 text-sm">
+          <div className="flex gap-5 text-[13px] text-charcoal">
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
+                className="rounded border-line-strong text-accent focus:ring-accent"
                 checked={form.supports_loading}
                 onChange={(e) => setForm((c) => ({ ...c, supports_loading: e.target.checked }))}
               />{' '}
@@ -161,6 +170,7 @@ export function AdminDocksPage() {
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
+                className="rounded border-line-strong text-accent focus:ring-accent"
                 checked={form.supports_unloading}
                 onChange={(e) => setForm((c) => ({ ...c, supports_unloading: e.target.checked }))}
               />{' '}
@@ -177,7 +187,11 @@ export function AdminDocksPage() {
                   key={type}
                   type="button"
                   onClick={() => toggleTruckType(type)}
-                  className={`rounded border px-2.5 py-1 text-xs ${form.supported_truck_types.includes(type) ? 'border-accent bg-accent-soft text-accent' : 'border-line text-charcoal'}`}
+                  className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                    form.supported_truck_types.includes(type)
+                      ? 'border-accent bg-accent-soft text-accent'
+                      : 'border-line bg-surface text-charcoal hover:border-gray-300'
+                  }`}
                 >
                   {type}
                 </button>

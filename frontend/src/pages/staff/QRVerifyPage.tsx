@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { CheckCircle2, ClipboardCheck, XCircle } from 'lucide-react'
+import { CheckCircle2, ClipboardCheck, ScanLine, XCircle } from 'lucide-react'
 import { QRScanner } from '../../components/qr/QRScanner'
-import { Alert, Badge, Button, Card, DataTable, Spinner } from '../../components/ui'
+import { Alert, Badge, Button, Card, DataTable, EmptyState, Spinner } from '../../components/ui'
 import { PageHeader } from '../../components/domain/PageHeader'
 import { useLiveData } from '../../hooks/useLiveData'
 import { useToast } from '../../context/ToastContext'
@@ -61,27 +61,29 @@ export function QRVerifyPage() {
         description="Scan a driver pass or enter a token. Duplicate scans and expired passes are rejected."
       />
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="Scan pass">
+        <Card title="Scan pass" subtitle="Use the gate camera or manual lookup">
           {verifying ? (
             <Spinner label="Verifying..." />
           ) : (
             <QRScanner onScan={(value) => void verify(value)} scanningLabel="Start camera" />
           )}
         </Card>
-        <Card title="Verification result">
+        <Card title="Verification result" subtitle="Check-in eligibility and booking details">
           {!result ? (
-            <p className="py-12 text-center text-sm text-muted">
-              Awaiting a scan. Verification results and truck details appear here.
-            </p>
+            <EmptyState
+              icon={<ScanLine className="h-5 w-5" />}
+              title="Awaiting a scan"
+              description="Verification results and truck details appear here immediately after scanning."
+            />
           ) : (
             <div className="space-y-5">
               <div
-                className={`flex items-start gap-3 rounded-md border p-4 ${
+                className={`flex items-start gap-3 rounded-lg border p-4 ${
                   tone === 'success'
-                    ? 'border-success/20 bg-success-soft'
+                    ? 'border-emerald-200/90 bg-success-soft'
                     : tone === 'danger'
-                      ? 'border-danger/20 bg-danger-soft'
-                      : 'border-warning/25 bg-warning-soft'
+                      ? 'border-red-200/90 bg-danger-soft'
+                      : 'border-amber-200/90 bg-warning-soft'
                 }`}
               >
                 {result.result === 'valid' ? (
@@ -89,45 +91,45 @@ export function QRVerifyPage() {
                 ) : (
                   <XCircle className="h-5 w-5 shrink-0 text-danger" />
                 )}
-                <div>
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-semibold text-ink">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-[14px] font-semibold text-ink">
                       {result.result === 'valid' ? 'Pass verified' : 'Pass rejected'}
                     </p>
                     <Badge value={result.result} />
                   </div>
-                  <p className="mt-1 text-xs text-charcoal">{result.message}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-charcoal">{result.message}</p>
                 </div>
               </div>
               {result.booking_reference && (
-                <dl className="grid grid-cols-2 gap-3 text-xs">
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-3.5 rounded-lg border border-line bg-subtle p-4 text-[13px]">
                   <div>
-                    <dt className="text-muted">Booking</dt>
+                    <dt className="text-xs text-muted">Booking</dt>
                     <dd className="mono mt-0.5 font-medium text-ink">{result.booking_reference}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted">Driver</dt>
+                    <dt className="text-xs text-muted">Driver</dt>
                     <dd className="mt-0.5 font-medium text-ink">{result.driver_name ?? '—'}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted">Truck</dt>
+                    <dt className="text-xs text-muted">Truck</dt>
                     <dd className="mono mt-0.5 font-medium text-ink">
                       {result.truck_registration ?? '—'}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-muted">Type</dt>
+                    <dt className="text-xs text-muted">Type</dt>
                     <dd className="mt-0.5 font-medium text-ink">{result.truck_type ?? '—'}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted">Operation</dt>
+                    <dt className="text-xs text-muted">Operation</dt>
                     <dd className="mt-0.5 font-medium text-ink">
                       {result.operation_type ? operationLabel(result.operation_type) : '—'}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-muted">Slot</dt>
-                    <dd className="mono mt-0.5 font-medium text-ink">
+                    <dt className="text-xs text-muted">Slot</dt>
+                    <dd className="tabular mt-0.5 font-medium text-ink">
                       {result.slot_date} {result.slot_start_time}
                     </dd>
                   </div>
@@ -146,7 +148,11 @@ export function QRVerifyPage() {
         </Card>
       </div>
 
-      <Card className="mt-6" title="Recent verification scans">
+      <Card
+        className="mt-6"
+        title="Recent verification scans"
+        subtitle="Latest gate check-in attempts"
+      >
         {loading ? (
           <Spinner />
         ) : (
@@ -156,15 +162,17 @@ export function QRVerifyPage() {
           >
             {history?.items.map((record) => (
               <tr key={record.id}>
-                <td className="mono text-xs">{formatDateTime(record.scanned_at)}</td>
-                <td className="mono text-xs">
+                <td className="tabular whitespace-nowrap text-xs text-muted">
+                  {formatDateTime(record.scanned_at)}
+                </td>
+                <td className="mono whitespace-nowrap text-[12.5px] font-medium text-ink">
                   {record.booking_reference ?? record.booking_id ?? 'Unknown'}
                 </td>
                 <td>
-                  <Badge value={record.result} />
+                  <Badge value={record.result} dot />
                 </td>
-                <td className="max-w-md text-xs text-muted">{record.detail}</td>
-                <td className="text-xs">{record.scanned_by_name}</td>
+                <td className="max-w-md text-xs text-charcoal">{record.detail}</td>
+                <td className="whitespace-nowrap text-xs text-muted">{record.scanned_by_name}</td>
               </tr>
             ))}
           </DataTable>

@@ -120,10 +120,13 @@ export function NewBookingPage() {
         title="Book a slot"
         description="Reserve a time window. Capacity is enforced atomically across all drivers."
       />
-      <form onSubmit={(event) => void submit(event)} className="grid gap-6 lg:grid-cols-3">
+      <form
+        onSubmit={(event) => void submit(event)}
+        className="grid items-start gap-6 lg:grid-cols-3"
+      >
         <div className="space-y-6 lg:col-span-2">
           <Card
-            title="1 · Choose date and time"
+            title="1. Choose date and time"
             subtitle={
               selectedWarehouse
                 ? `${selectedWarehouse.name} · ${selectedWarehouse.timezone}`
@@ -133,10 +136,11 @@ export function NewBookingPage() {
             {loadingSlots ? (
               <Spinner />
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-5">
                 <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-thin">
                   {days.map((day) => {
                     const count = day.slots.reduce((sum, slot) => sum + slot.available_count, 0)
+                    const active = currentDay?.date === day.date
                     return (
                       <button
                         key={day.date}
@@ -145,20 +149,24 @@ export function NewBookingPage() {
                           setActiveDate(day.date)
                           setSelectedSlot(null)
                         }}
-                        className={`min-w-28 rounded-md border px-3 py-2 text-left transition-colors ${
-                          currentDay?.date === day.date
-                            ? 'border-accent bg-accent-soft text-ink'
-                            : 'border-line bg-surface hover:border-line-strong'
+                        className={`min-w-[116px] rounded-lg border px-3 py-2.5 text-left transition-colors ${
+                          active
+                            ? 'border-accent bg-accent-soft text-ink ring-1 ring-inset ring-blue-200/80'
+                            : 'border-line bg-surface hover:border-gray-300 hover:bg-subtle'
                         }`}
                       >
-                        <p className="text-xs font-medium">
+                        <p className="text-[12.5px] font-medium text-ink">
                           {new Date(`${day.date}T12:00:00`).toLocaleDateString([], {
                             weekday: 'short',
                             month: 'short',
                             day: 'numeric',
                           })}
                         </p>
-                        <p className="mono mt-0.5 text-[11px] text-muted">
+                        <p
+                          className={`tabular mt-0.5 text-[11px] ${
+                            active ? 'text-accent font-medium' : 'text-muted'
+                          }`}
+                        >
                           {day.is_operating_day ? `${count} open` : 'Closed'}
                         </p>
                       </button>
@@ -166,7 +174,7 @@ export function NewBookingPage() {
                   })}
                 </div>
                 {currentDay && currentDay.slots.length > 0 ? (
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
                     {currentDay.slots.map((slot) => {
                       const full = slot.available_count <= 0
                       const chosen = selectedSlot?.id === slot.id
@@ -176,35 +184,48 @@ export function NewBookingPage() {
                           type="button"
                           disabled={full}
                           onClick={() => setSelectedSlot(slot)}
-                          className={`rounded-md border px-3 py-2.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+                          className={`rounded-lg border px-3.5 py-3 text-left transition-all disabled:cursor-not-allowed disabled:bg-subtle disabled:opacity-55 ${
                             chosen
-                              ? 'border-accent bg-accent text-white'
-                              : 'border-line bg-surface hover:border-accent'
+                              ? 'border-accent bg-accent text-white shadow-control'
+                              : 'border-line bg-surface hover:border-accent/50 hover:shadow-card'
                           }`}
                         >
-                          <div className="flex items-center justify-between">
-                            <span className="mono text-sm font-medium">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="tabular text-[14px] font-semibold">
                               {formatShortTime(slot.start_time)}
                             </span>
-                            {chosen && <Check className="h-3.5 w-3.5" />}
+                            {chosen && <Check className="h-4 w-4 shrink-0" />}
                           </div>
                           <p
-                            className={`mt-0.5 text-[11px] ${chosen ? 'text-white/80' : 'text-muted'}`}
+                            className={`tabular mt-0.5 text-[11.5px] ${chosen ? 'text-blue-100' : 'text-muted'}`}
                           >
                             to {formatShortTime(slot.end_time)} ·{' '}
                             {full ? 'Full' : `${slot.available_count} of ${slot.capacity} left`}
                           </p>
+                          <div
+                            className={`mt-2.5 h-1 w-full overflow-hidden rounded-full ${chosen ? 'bg-white/25' : 'bg-gray-100'}`}
+                          >
+                            <div
+                              className={`h-full rounded-full ${chosen ? 'bg-white' : full ? 'bg-danger/40' : 'bg-success'}`}
+                              style={{
+                                width: `${slot.capacity ? (slot.available_count / slot.capacity) * 100 : 0}%`,
+                              }}
+                            />
+                          </div>
                         </button>
                       )
                     })}
                   </div>
                 ) : (
-                  <p className="py-6 text-center text-sm text-muted">No open slots on this date.</p>
+                  <p className="py-8 text-center text-[13px] text-muted">
+                    No open slots on this date.
+                  </p>
                 )}
               </div>
             )}
           </Card>
-          <Card title="2 · Cargo details">
+
+          <Card title="2. Cargo details" subtitle="Specify load type and handling notes">
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field labelText="Operation type">
@@ -240,7 +261,7 @@ export function NewBookingPage() {
           </Card>
         </div>
 
-        <div className="space-y-6">
+        <div className="lg:sticky lg:top-20">
           <Card title="Booking summary">
             <div className="space-y-4">
               <Field labelText="Warehouse">
@@ -280,30 +301,30 @@ export function NewBookingPage() {
                   </Button>
                 </div>
               </Field>
-              <div className="rounded-md border border-line bg-canvas p-3 text-xs space-y-1.5">
-                <div className="flex justify-between">
+              <div className="space-y-2 rounded-lg border border-line bg-subtle p-3.5 text-[12.5px]">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-muted">Slot</span>
-                  <span className="mono font-medium text-ink">
+                  <span className="tabular font-medium text-ink">
                     {selectedSlot
                       ? `${selectedSlot.slot_date} ${formatShortTime(selectedSlot.start_time)}`
                       : 'Not selected'}
                   </span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-muted">Truck</span>
                   <span className="mono font-medium text-ink">
                     {selectedTruck?.registration_number ?? '—'}
                   </span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-muted">Capacity</span>
-                  <span className="mono font-medium text-ink">
+                  <span className="tabular font-medium text-ink">
                     {selectedTruck ? `${selectedTruck.capacity_kg.toLocaleString()} kg` : '—'}
                   </span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-muted">Operation</span>
-                  <span className="font-medium text-ink">{operationType}</span>
+                  <span className="font-medium capitalize text-ink">{operationType}</span>
                 </div>
               </div>
               {error && <Alert type="error">{error}</Alert>}
@@ -316,7 +337,7 @@ export function NewBookingPage() {
               >
                 <CalendarDays className="h-4 w-4" /> Confirm booking
               </Button>
-              <p className="text-[11px] leading-relaxed text-muted">
+              <p className="text-xs leading-relaxed text-muted">
                 A QR check-in pass is generated on confirmation. Cancel any time before a dock is
                 assigned to release capacity.
               </p>
@@ -353,6 +374,7 @@ export function NewBookingPage() {
                 setTruckForm((c) => ({ ...c, registration_number: event.target.value }))
               }
               placeholder="TRK-7001"
+              className="mono"
               required
             />
           </Field>

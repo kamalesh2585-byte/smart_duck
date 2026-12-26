@@ -94,7 +94,7 @@ export function QRScanner({ onScan, scanningLabel = 'Start camera' }: QRScannerP
 
   return (
     <div className="space-y-4">
-      <div className="relative overflow-hidden rounded-md border border-line bg-ink">
+      <div className="relative overflow-hidden rounded-lg border border-line bg-navy">
         <video
           ref={videoRef}
           muted
@@ -103,18 +103,30 @@ export function QRScanner({ onScan, scanningLabel = 'Start camera' }: QRScannerP
         />
         <canvas ref={canvasRef} className="hidden" />
         {!cameraOn && (
-          <div className="flex flex-col items-center justify-center py-12 text-center text-white/70">
-            <ScanLine className="mb-2 h-7 w-7 text-white/50" />
-            <p className="text-sm">Camera scanner is off</p>
-            <p className="mt-1 text-xs text-white/45">
-              Enable your camera or enter the QR token manually.
+          <div className="dock-grid flex flex-col items-center justify-center px-6 py-14 text-center">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-white/75">
+              <ScanLine className="h-6 w-6" strokeWidth={1.6} />
+            </div>
+            <p className="text-[13.5px] font-medium text-white/90">Camera scanner is off</p>
+            <p className="mt-1 max-w-xs text-xs text-white/50">
+              Enable your camera to scan a driver QR pass, or enter the token manually below.
             </p>
           </div>
         )}
         {cameraOn && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center bg-ink/60 py-2 text-xs text-white">
-            Align the QR code within the frame
-          </div>
+          <>
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div className="relative h-44 w-44">
+                <span className="absolute left-0 top-0 h-5 w-5 rounded-tl-md border-l-2 border-t-2 border-white/90" />
+                <span className="absolute right-0 top-0 h-5 w-5 rounded-tr-md border-r-2 border-t-2 border-white/90" />
+                <span className="absolute bottom-0 left-0 h-5 w-5 rounded-bl-md border-b-2 border-l-2 border-white/90" />
+                <span className="absolute bottom-0 right-0 h-5 w-5 rounded-br-md border-b-2 border-r-2 border-white/90" />
+              </div>
+            </div>
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center bg-navy/70 py-2 text-xs text-white/90 backdrop-blur-sm">
+              Align the QR code inside the frame
+            </div>
+          </>
         )}
       </div>
 
@@ -143,6 +155,7 @@ export function QRScanner({ onScan, scanningLabel = 'Start camera' }: QRScannerP
               onChange={(event) => setManual(event.target.value)}
               placeholder="SWQ-... or SW-..."
               aria-label="QR token or booking reference"
+              className="mono"
             />
             <Button type="submit" variant="primary" disabled={!manual.trim()}>
               Verify

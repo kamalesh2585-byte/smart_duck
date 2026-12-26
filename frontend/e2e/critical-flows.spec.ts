@@ -29,7 +29,9 @@ test.describe('Dockline end-to-end critical flows', () => {
 
     await nav.getByRole('link', { name: 'Settings' }).click()
     await expect(page.getByRole('heading', { name: 'Warehouse settings' })).toBeVisible()
-    await expect(page.getByText('Northgate Distribution Center')).toBeVisible()
+    await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue(
+      'Northgate Distribution Center',
+    )
   })
 
   test('driver books an available slot, views QR pass and cancels cleanly', async ({ page }) => {

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import {
   Alert,
+  Avatar,
   Badge,
   Button,
   Card,
@@ -139,7 +140,7 @@ export function AdminUsersPage() {
           <Select
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            className="max-w-xs"
+            className="w-44"
             aria-label="Filter by role"
           >
             <option value="">All roles</option>
@@ -157,19 +158,25 @@ export function AdminUsersPage() {
           >
             {data?.items.map((user) => (
               <tr key={user.id}>
-                <td className="font-medium text-ink">{user.full_name}</td>
-                <td className="mono text-xs">{user.email}</td>
                 <td>
-                  <Badge value={user.role} text={roleLabel(user.role)} tone="accent" />
+                  <div className="flex items-center gap-2.5">
+                    <Avatar name={user.full_name} size="sm" />
+                    <span className="font-medium text-ink">{user.full_name}</span>
+                  </div>
                 </td>
-                <td className="mono text-xs">{user.phone ?? '—'}</td>
+                <td className="mono text-xs text-charcoal">{user.email}</td>
+                <td>
+                  <Badge value={user.role} text={roleLabel(user.role)} tone="neutral" />
+                </td>
+                <td className="tabular text-xs text-charcoal">{user.phone ?? '—'}</td>
                 <td>
                   <Badge
                     value={user.is_active ? 'available' : 'disabled'}
                     text={user.is_active ? 'Active' : 'Disabled'}
+                    dot
                   />
                 </td>
-                <td className="mono text-xs">{formatDateTime(user.last_login_at)}</td>
+                <td className="tabular text-xs text-muted">{formatDateTime(user.last_login_at)}</td>
                 <td>
                   <Button size="sm" variant="secondary" onClick={() => openEdit(user)}>
                     Edit
@@ -276,9 +283,10 @@ export function AdminUsersPage() {
             )}
           </div>
           {editTarget && (
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-[13px] text-charcoal">
               <input
                 type="checkbox"
+                className="rounded border-line-strong text-accent focus:ring-accent"
                 checked={form.is_active}
                 onChange={(e) => setForm((c) => ({ ...c, is_active: e.target.checked }))}
               />{' '}

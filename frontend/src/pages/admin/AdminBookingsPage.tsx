@@ -44,7 +44,10 @@ export function AdminBookingsPage() {
 
   return (
     <>
-      <PageHeader title="Bookings" description="All carrier reservations across the warehouse." />
+      <PageHeader
+        title="Bookings"
+        description="All carrier reservations across the warehouse."
+      />
       <Card>
         <div className="space-y-4">
           <Tabs<'active' | 'all'>
@@ -72,7 +75,7 @@ export function AdminBookingsPage() {
             <Select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="max-w-xs"
+              className="w-48"
               aria-label="Filter by status"
             >
               <option value="">All statuses</option>
@@ -90,13 +93,13 @@ export function AdminBookingsPage() {
               bookings={items}
               showDriver
               actions={(booking) => (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <OperationActions booking={booking} compact onUpdated={() => void refresh()} />
                   {['confirmed', 'checked_in', 'waiting'].includes(booking.status) && (
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="text-danger"
+                      className="text-danger hover:bg-danger-soft hover:text-danger"
                       onClick={() => void updateStatus(booking, 'no_show')}
                     >
                       No-show
@@ -108,7 +111,7 @@ export function AdminBookingsPage() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="text-danger"
+                      className="text-danger hover:bg-danger-soft hover:text-danger"
                       onClick={() => void updateStatus(booking, 'cancelled')}
                     >
                       Cancel
@@ -129,12 +132,12 @@ export function AdminBookingsPage() {
           >
             {items.slice(0, 5).map((booking) => (
               <tr key={booking.id}>
-                <td className="mono font-medium text-ink">{booking.reference}</td>
+                <td className="mono text-[12.5px] font-medium text-ink">{booking.reference}</td>
                 <td>{booking.driver_name}</td>
                 <td>
                   <Badge value={booking.status} dot />
                 </td>
-                <td className="mono text-xs">{formatDateTime(booking.created_at)}</td>
+                <td className="tabular text-xs text-muted">{formatDateTime(booking.created_at)}</td>
               </tr>
             ))}
           </DataTable>

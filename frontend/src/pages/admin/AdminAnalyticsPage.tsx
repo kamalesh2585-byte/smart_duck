@@ -9,12 +9,27 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { Download } from 'lucide-react'
+import { Download, SlidersHorizontal } from 'lucide-react'
 import { useLiveData } from '../../hooks/useLiveData'
 import { api, downloadCsv } from '../../lib/api'
-import { Button, Card, Field, Input, Spinner, StatCard } from '../../components/ui'
+import {
+  Button,
+  Card,
+  DataTable,
+  Field,
+  Input,
+  Progress,
+  Spinner,
+  StatCard,
+} from '../../components/ui'
 import { PageHeader } from '../../components/domain/PageHeader'
-import { DataTable } from '../../components/ui'
+
+const TOOLTIP_STYLE = {
+  border: '1px solid #E5E7EB',
+  borderRadius: 8,
+  fontSize: 12,
+  boxShadow: '0 8px 24px rgba(17, 24, 39, 0.08)',
+}
 
 function daysAgo(days: number): string {
   const date = new Date()
@@ -42,8 +57,11 @@ export function AdminAnalyticsPage() {
           </Button>
         }
       />
-      <Card>
-        <div className="flex flex-wrap items-end gap-4">
+      <Card padded={false}>
+        <div className="flex flex-wrap items-end gap-4 px-5 py-4">
+          <span className="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-muted">
+            <SlidersHorizontal className="h-3.5 w-3.5" /> Reporting window
+          </span>
           <Field labelText="From">
             <Input
               type="date"
@@ -70,7 +88,7 @@ export function AdminAnalyticsPage() {
         report && (
           <>
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <StatCard title="Arrivals" value={report.total_arrivals} />
+              <StatCard title="Arrivals" value={report.total_arrivals} tone="accent" />
               <StatCard title="Completed" value={report.completed_operations} tone="success" />
               <StatCard
                 title="Cancelled / No-show"
@@ -80,10 +98,22 @@ export function AdminAnalyticsPage() {
               <StatCard
                 title="Avg. wait"
                 value={`${report.average_wait_minutes} min`}
-                tone="accent"
+                caption="From check-in to dock start"
               />
+            </div>
+            <div className="mt-4 grid gap-4 sm:grid-cols-3">
               <StatCard title="Avg. loading" value={`${report.average_loading_minutes} min`} />
               <StatCard title="Avg. unloading" value={`${report.average_unloading_minutes} min`} />
+              <StatCard
+                title="Completion rate"
+                value={`${report.total_arrivals ? Math.round((report.completed_operations / report.total_arrivals) * 100) : 0}%`}
+                tone="success"
+                progress={
+                  report.total_arrivals
+                    ? (report.completed_operations / report.total_arrivals) * 100
+                    : 0
+                }
+              />
             </div>
             <div className="mt-6 grid gap-6 lg:grid-cols-2">
               <Card title="Daily bookings" subtitle="Bookings vs completed operations">
@@ -91,36 +121,46 @@ export function AdminAnalyticsPage() {
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                       data={report.daily_trends}
-                      margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
+                      margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
+                      barGap={3}
                     >
-                      <CartesianGrid stroke="#E2E6EB" vertical={false} />
+                      <CartesianGrid stroke="#F1F3F5" vertical={false} />
                       <XAxis
                         dataKey="date"
-                        tick={{ fontSize: 11, fill: '#667385' }}
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fontSize: 12, fill: '#6B7280' }}
                         tickFormatter={(v: string) => v.slice(5)}
                       />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#667385' }} />
-                      <Tooltip
-                        contentStyle={{
-                          border: '1px solid #E2E6EB',
-                          borderRadius: 6,
-                          fontSize: 12,
-                        }}
+                      <YAxis
+                        allowDecimals={false}
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fontSize: 12, fill: '#6B7280' }}
                       />
-                      <Legend wrapperStyle={{ fontSize: 11 }} />
+                      <Tooltip cursor={{ fill: '#F6F7F9' }} contentStyle={TOOLTIP_STYLE} />
+                      <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
                       <Bar
                         dataKey="bookings"
                         name="Bookings"
-                        fill="#356391"
-                        radius={[2, 2, 0, 0]}
+                        fill="#1A56DB"
+                        radius={[3, 3, 0, 0]}
+                        maxBarSize={24}
                       />
                       <Bar
                         dataKey="completed"
                         name="Completed"
-                        fill="#2C7555"
-                        radius={[2, 2, 0, 0]}
+                        fill="#0F7A52"
+                        radius={[3, 3, 0, 0]}
+                        maxBarSize={24}
                       />
-                      <Bar dataKey="no_show" name="No-show" fill="#AC4139" radius={[2, 2, 0, 0]} />
+                      <Bar
+                        dataKey="no_show"
+                        name="No-show"
+                        fill="#B91C1C"
+                        radius={[3, 3, 0, 0]}
+                        maxBarSize={24}
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -130,30 +170,34 @@ export function AdminAnalyticsPage() {
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                       data={report.dock_utilization}
-                      margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
+                      margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
                     >
-                      <CartesianGrid stroke="#E2E6EB" vertical={false} />
-                      <XAxis dataKey="dock_number" tick={{ fontSize: 11, fill: '#667385' }} />
-                      <YAxis tick={{ fontSize: 11, fill: '#667385' }} />
-                      <Tooltip
-                        contentStyle={{
-                          border: '1px solid #E2E6EB',
-                          borderRadius: 6,
-                          fontSize: 12,
-                        }}
+                      <CartesianGrid stroke="#F1F3F5" vertical={false} />
+                      <XAxis
+                        dataKey="dock_number"
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fontSize: 12, fill: '#6B7280' }}
                       />
+                      <YAxis
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fontSize: 12, fill: '#6B7280' }}
+                      />
+                      <Tooltip cursor={{ fill: '#F6F7F9' }} contentStyle={TOOLTIP_STYLE} />
                       <Bar
                         dataKey="busy_minutes"
                         name="Busy minutes"
-                        fill="#2C3645"
-                        radius={[2, 2, 0, 0]}
+                        fill="#374151"
+                        radius={[3, 3, 0, 0]}
+                        maxBarSize={36}
                       />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               </Card>
             </div>
-            <Card className="mt-6" title="Dock breakdown">
+            <Card className="mt-6" title="Dock breakdown" subtitle="Per-bay workload summary">
               <DataTable
                 headers={['Dock', 'Completed operations', 'Busy minutes', 'Utilisation']}
                 empty={report.dock_utilization.length === 0}
@@ -161,9 +205,16 @@ export function AdminAnalyticsPage() {
                 {report.dock_utilization.map((dock) => (
                   <tr key={dock.dock_number}>
                     <td className="mono font-medium text-ink">{dock.dock_number}</td>
-                    <td className="mono">{dock.completed_operations}</td>
-                    <td className="mono">{dock.busy_minutes}</td>
-                    <td className="mono">{dock.utilization_percent}%</td>
+                    <td className="tabular">{dock.completed_operations}</td>
+                    <td className="tabular">{dock.busy_minutes}</td>
+                    <td>
+                      <div className="flex items-center gap-3">
+                        <Progress value={dock.utilization_percent} className="w-28" />
+                        <span className="tabular w-10 text-right font-medium text-ink">
+                          {dock.utilization_percent}%
+                        </span>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </DataTable>

@@ -47,12 +47,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed bottom-5 right-5 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2">
+      <div className="pointer-events-none fixed bottom-5 right-5 z-50 flex w-[340px] max-w-[calc(100vw-2rem)] flex-col gap-2">
         {items.map((item) => (
           <div
             key={item.id}
             role="status"
-            className="pointer-events-auto flex items-start gap-2.5 rounded-md border border-line bg-surface px-3.5 py-3 text-sm shadow-popover"
+            className="pointer-events-auto flex items-start gap-2.5 rounded-lg border border-line bg-surface px-3.5 py-3 text-[13px] shadow-popover animate-fade-in"
           >
             {item.type === 'success' ? (
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
@@ -61,14 +61,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             ) : (
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
             )}
-            <span className="flex-1 text-charcoal">{item.message}</span>
+            <span className="flex-1 leading-snug text-ink">{item.message}</span>
             <button
               type="button"
               onClick={() => dismiss(item.id)}
               aria-label="Dismiss notification"
-              className="text-muted hover:text-ink"
+              className="rounded p-0.5 text-muted hover:bg-gray-100 hover:text-ink"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
             </button>
           </div>
         ))}

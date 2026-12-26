@@ -1,11 +1,11 @@
-import { Badge, Button, Card, Select, Spinner } from '../../components/ui'
+import { useState } from 'react'
+import { Badge, Button, Card, DataTable, Select, Spinner } from '../../components/ui'
 import { PageHeader } from '../../components/domain/PageHeader'
 import { OperationActions } from '../../components/domain/OperationActions'
 import { QueueSummary, QueueView } from '../../components/domain/QueueView'
 import { useLiveData } from '../../hooks/useLiveData'
 import { api, ApiError } from '../../lib/api'
 import { useToast } from '../../context/ToastContext'
-import { useState } from 'react'
 import type { BookingStatus } from '../../types'
 
 export function StaffQueuePage() {
@@ -76,59 +76,48 @@ export function StaffQueuePage() {
         subtitle="Advance checked-in trucks through loading or unloading"
       >
         {visible.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted">No operations match this filter.</p>
+          <p className="py-8 text-center text-[13px] text-muted">
+            No operations match this filter.
+          </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Position</th>
-                  <th>Booking</th>
-                  <th>Truck</th>
-                  <th>Dock</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                  <th>No-show</th>
+          <DataTable
+            headers={['Position', 'Booking', 'Truck', 'Dock', 'Status', 'Action', 'No-show']}
+          >
+            {visible.map((booking) => {
+              const entry = queue?.find((item) => item.booking_id === booking.id)
+              return (
+                <tr key={booking.id}>
+                  <td className="tabular font-medium text-ink">#{entry?.position ?? '—'}</td>
+                  <td className="mono text-[12.5px] font-medium text-ink">{booking.reference}</td>
+                  <td className="mono text-[12.5px]">{booking.truck_registration}</td>
+                  <td className="mono text-[12.5px]">{booking.dock_number ?? '—'}</td>
+                  <td>
+                    <Badge value={booking.status} dot />
+                  </td>
+                  <td>
+                    <OperationActions
+                      booking={booking}
+                      compact
+                      onUpdated={() => void refresh()}
+                    />
+                  </td>
+                  <td>
+                    {['confirmed', 'checked_in', 'waiting'].includes(booking.status) && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        loading={busy}
+                        onClick={() => void setAllNoShow([booking.id])}
+                        className="text-danger hover:bg-danger-soft hover:text-danger"
+                      >
+                        Mark no-show
+                      </Button>
+                    )}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {visible.map((booking) => {
-                  const entry = queue?.find((item) => item.booking_id === booking.id)
-                  return (
-                    <tr key={booking.id}>
-                      <td className="mono">#{entry?.position ?? '—'}</td>
-                      <td className="mono font-medium text-ink">{booking.reference}</td>
-                      <td className="mono">{booking.truck_registration}</td>
-                      <td className="mono">{booking.dock_number ?? '—'}</td>
-                      <td>
-                        <Badge value={booking.status} dot />
-                      </td>
-                      <td>
-                        <OperationActions
-                          booking={booking}
-                          compact
-                          onUpdated={() => void refresh()}
-                        />
-                      </td>
-                      <td>
-                        {['confirmed', 'checked_in', 'waiting'].includes(booking.status) && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            loading={busy}
-                            onClick={() => void setAllNoShow([booking.id])}
-                            className="text-danger"
-                          >
-                            Mark no-show
-                          </Button>
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+              )
+            })}
+          </DataTable>
         )}
       </Card>
     </>
