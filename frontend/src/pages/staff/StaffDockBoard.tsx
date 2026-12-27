@@ -76,7 +76,9 @@ export function DockBoard({ canManageDocks = false }: { canManageDocks?: boolean
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-muted shadow-card">
               <StatusDot tone="success" />
-              <strong className="tabular font-semibold text-ink">{availableDocks.length}</strong>{' '}
+              <strong className="tabular font-semibold text-ink">
+                {availableDocks.length}
+              </strong>{' '}
               available
             </span>
           </div>

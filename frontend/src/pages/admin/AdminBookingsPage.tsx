@@ -44,10 +44,7 @@ export function AdminBookingsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Bookings"
-        description="All carrier reservations across the warehouse."
-      />
+      <PageHeader title="Bookings" description="All carrier reservations across the warehouse." />
       <Card>
         <div className="space-y-4">
           <Tabs<'active' | 'all'>

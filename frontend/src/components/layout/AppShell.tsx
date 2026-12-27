@@ -143,9 +143,7 @@ export function AppShell() {
             if (sectionItems.length === 0) return null
             return (
               <div key={section.title}>
-                <p className="px-2.5 pb-1.5 text-[11px] font-medium text-muted">
-                  {section.title}
-                </p>
+                <p className="px-2.5 pb-1.5 text-[11px] font-medium text-muted">{section.title}</p>
                 <div className="space-y-0.5">
                   {sectionItems.map((item) => {
                     const Icon = ICONS[item.icon as IconName] ?? LayoutDashboard

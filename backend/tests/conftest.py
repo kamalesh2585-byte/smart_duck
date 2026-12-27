@@ -179,12 +179,19 @@ def create_checkin_slot(
 ) -> TimeSlot:
     """Create a slot whose check-in window always includes the current instant."""
     local_now = datetime.now(UTC).astimezone(ZoneInfo(warehouse.timezone))
-    hour = max(6, min(22, local_now.hour))
+    # Place "now" comfortably inside the check-in window (start-2h .. end+4h).
+    # Do not clamp to warehouse opening hours: QR window logic is slot-based.
+    start_dt = local_now.replace(minute=0, second=0, microsecond=0)
+    end_dt = start_dt + timedelta(hours=1)
+    window_start = start_dt - timedelta(hours=2)
+    window_end = end_dt + timedelta(hours=4)
+    if not (window_start <= local_now <= window_end):
+        start_dt = (local_now - timedelta(minutes=30)).replace(minute=0, second=0, microsecond=0)
     return create_future_slot(
         db,
         warehouse,
         days_ahead=0,
-        start_time=time(hour, 0),
+        start_time=time(start_dt.hour, 0),
         capacity=capacity,
     )
 

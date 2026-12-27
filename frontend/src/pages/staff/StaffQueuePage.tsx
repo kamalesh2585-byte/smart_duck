@@ -95,11 +95,7 @@ export function StaffQueuePage() {
                     <Badge value={booking.status} dot />
                   </td>
                   <td>
-                    <OperationActions
-                      booking={booking}
-                      compact
-                      onUpdated={() => void refresh()}
-                    />
+                    <OperationActions booking={booking} compact onUpdated={() => void refresh()} />
                   </td>
                   <td>
                     {['confirmed', 'checked_in', 'waiting'].includes(booking.status) && (

@@ -32,7 +32,15 @@ export function BrandMark({
           strokeLinejoin="round"
         />
         <rect x="6.75" y="12.5" width="3.5" height="7" rx="0.75" fill="currentColor" />
-        <rect x="13.75" y="12.5" width="3.5" height="7" rx="0.75" fill="currentColor" opacity="0.55" />
+        <rect
+          x="13.75"
+          y="12.5"
+          width="3.5"
+          height="7"
+          rx="0.75"
+          fill="currentColor"
+          opacity="0.55"
+        />
       </svg>
     </span>
   )
@@ -180,9 +188,7 @@ export function Avatar({
   tone?: 'light' | 'dark'
 }) {
   const colors =
-    tone === 'dark'
-      ? 'border-white/15 bg-white/10 text-white'
-      : 'border-line bg-gray-100 text-ink'
+    tone === 'dark' ? 'border-white/15 bg-white/10 text-white' : 'border-line bg-gray-100 text-ink'
   return (
     <span
       className={`inline-flex shrink-0 items-center justify-center rounded-full border font-semibold tracking-tight ${colors} ${
@@ -299,7 +305,9 @@ export function Modal({
       role="dialog"
       aria-modal="true"
     >
-      <div className={`w-full ${width} overflow-hidden rounded-xl border border-line bg-surface shadow-popover`}>
+      <div
+        className={`w-full ${width} overflow-hidden rounded-xl border border-line bg-surface shadow-popover`}
+      >
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <h3 className="text-[15px] font-semibold tracking-tight text-ink">{title}</h3>
           <button
@@ -393,7 +401,10 @@ export function Skeleton({ className = 'h-4 w-full' }: { className?: string }) {
 
 export function Spinner({ label = 'Loading' }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center gap-2.5 py-12 text-[13px] text-muted" role="status">
+    <div
+      className="flex items-center justify-center gap-2.5 py-12 text-[13px] text-muted"
+      role="status"
+    >
       <span className="h-4 w-4 animate-spin rounded-full border-2 border-gray-200 border-t-accent" />
       {label}
     </div>
@@ -441,9 +452,7 @@ export function Tabs<T extends string>({
             aria-selected={isActive}
             onClick={() => onChange(item.value)}
             className={`relative -mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-[13px] font-medium transition-colors ${
-              isActive
-                ? 'border-ink text-ink'
-                : 'border-transparent text-muted hover:text-charcoal'
+              isActive ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-charcoal'
             }`}
           >
             {item.label}

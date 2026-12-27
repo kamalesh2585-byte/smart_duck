@@ -137,7 +137,11 @@ export function QueueSummary({ entries }: { entries: QueueEntry[] }) {
 
   const stats: { label: string; value: string | number; valueClass?: string }[] = [
     { label: 'In queue', value: entries.length },
-    { label: 'Waiting for dock', value: waiting, valueClass: waiting ? 'text-warning' : 'text-ink' },
+    {
+      label: 'Waiting for dock',
+      value: waiting,
+      valueClass: waiting ? 'text-warning' : 'text-ink',
+    },
     {
       label: 'In operation',
       value: inProgress,
@@ -152,7 +156,10 @@ export function QueueSummary({ entries }: { entries: QueueEntry[] }) {
   return (
     <div className="grid divide-y divide-line overflow-hidden rounded-lg border border-line bg-subtle sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:flex">
       {stats.map((item) => (
-        <div key={item.label} className="flex flex-1 items-center justify-between gap-3 px-4 py-2.5">
+        <div
+          key={item.label}
+          className="flex flex-1 items-center justify-between gap-3 px-4 py-2.5"
+        >
           <span className="text-xs text-muted">{item.label}</span>
           <span className={`tabular text-[13.5px] font-semibold ${item.valueClass ?? 'text-ink'}`}>
             {item.value}
