@@ -96,7 +96,7 @@ def cancel(
     booking = load_booking(db, booking_id)
     _assert_access(current_user, booking)
     cancelled = cancel_booking(db, booking, actor=current_user, reason=payload.reason if payload else None)
-    return build_booking_out(db, load_booking(db, cancelled.id))
+    return build_booking_out(db, cancelled)
 
 
 @router.get("/{booking_id}/qr", response_model=QRCodeOut)
@@ -144,4 +144,4 @@ def update_status(
         )
         commit(db)
         queue_event(db, "booking:updated", {"warehouse_id": booking.warehouse_id, "booking_id": booking.id})
-    return build_booking_out(db, load_booking(db, booking_id))
+    return build_booking_out(db, booking)

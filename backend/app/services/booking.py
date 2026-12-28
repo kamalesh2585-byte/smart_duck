@@ -130,7 +130,17 @@ def cancel_booking(
     actor: User,
     reason: str | None = None,
 ) -> Booking:
-    locked = db.scalar(select(Booking).where(Booking.id == booking.id).with_for_update())
+    locked = db.scalar(
+        select(Booking)
+        .where(Booking.id == booking.id)
+        .with_for_update()
+        .options(
+            selectinload(Booking.driver),
+            selectinload(Booking.truck),
+            selectinload(Booking.warehouse),
+            selectinload(Booking.time_slot),
+        )
+    )
     if locked is None:
         raise APIError(404, "booking_not_found", "Booking not found")
     booking = locked
