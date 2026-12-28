@@ -48,13 +48,14 @@ export function RegisterPage() {
     setForm((current) => ({ ...current, [key]: event.target.value }))
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-6 py-10">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-6 py-10 auth-register">
       <div className="w-full max-w-[440px] animate-fade-in">
         <Link to="/login" className="mb-7 inline-flex items-center gap-2.5">
           <BrandMark />
           <span className="text-[15.5px] font-semibold tracking-tight text-ink">Dockline</span>
         </Link>
-        <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink">
+        <p className="overline mb-3">Your journey starts here</p>
+        <h1 className="text-[28px] font-semibold tracking-[-0.025em] text-ink">
           Create a driver account
         </h1>
         <p className="mt-1.5 text-[13.5px] text-muted">

@@ -1,6 +1,6 @@
 import base64
 import io
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
 import qrcode
 from sqlalchemy import select
@@ -16,14 +16,11 @@ from app.core.enums import (
 )
 from app.core.errors import APIError
 from app.core.security import hash_qr_token
-from app.core.timezone import get_zone, slot_bounds_utc
+from app.core.timezone import booking_day_bounds_utc, get_zone
 from app.models import Booking, QRVerificationRecord, User
 from app.schemas.qr import QRCodeOut, QRVerifyOut, QRVerifyRequest
 from app.services.audit import log_audit
 from app.websocket.events import queue_event
-
-CHECK_IN_EARLY_MINUTES = 120
-CHECK_IN_LATE_MINUTES = 240
 
 
 def _png_data_url(value: str) -> str:
@@ -53,13 +50,9 @@ def get_qr_code(db: Session, booking: Booking, actor: User) -> QRCodeOut:
         raise APIError(403, "forbidden", "You can only access your own QR code")
     if booking.qr_token is None or booking.status in ActiveBookingStatuses.TERMINAL:
         raise APIError(409, "qr_unavailable", "No active QR code for this booking")
-    _start_utc, end_utc = slot_bounds_utc(
-        booking.time_slot.slot_date,
-        booking.time_slot.start_time,
-        booking.time_slot.end_time,
-        booking.warehouse.timezone,
+    _start_utc, valid_until = booking_day_bounds_utc(
+        booking.time_slot.slot_date, booking.warehouse.timezone,
     )
-    valid_until = end_utc + timedelta(minutes=CHECK_IN_LATE_MINUTES)
     if valid_until <= datetime.now(UTC):
         raise APIError(409, "qr_expired", "The QR code for this booking has expired")
     return QRCodeOut(
@@ -135,23 +128,17 @@ def verify_booking(db: Session, payload: QRVerifyRequest, scanned_by: User) -> Q
     elif token and booking.qr_token_hash != token_hash:
         result, message = QRVerificationResult.INVALID, "QR token does not match this booking."
     else:
-        start_utc, end_utc = slot_bounds_utc(
-            booking.time_slot.slot_date,
-            booking.time_slot.start_time,
-            booking.time_slot.end_time,
-            booking.warehouse.timezone,
+        earliest, latest = booking_day_bounds_utc(
+            booking.time_slot.slot_date, booking.warehouse.timezone,
         )
         now = datetime.now(UTC)
-        earliest = start_utc - timedelta(minutes=CHECK_IN_EARLY_MINUTES)
-        latest = end_utc + timedelta(minutes=CHECK_IN_LATE_MINUTES)
-        if now < earliest or now > latest:
+        if now < earliest or now >= latest:
             result = QRVerificationResult.WRONG_TIME
             zone = get_zone(booking.warehouse.timezone)
-            earliest_local = earliest.astimezone(zone)
-            latest_local = latest.astimezone(zone)
             message = (
-                f"Outside check-in window ({earliest_local.strftime('%d %b %H:%M')} "
-                f"to {latest_local.strftime('%d %b %H:%M')} warehouse time)."
+                f"This pass is valid only on {booking.time_slot.slot_date.strftime('%d %b %Y')} "
+                f"in {booking.warehouse.timezone}. "
+                f"The current warehouse date is {now.astimezone(zone).strftime('%d %b %Y')}."
             )
             details = _booking_details(booking)
         else:

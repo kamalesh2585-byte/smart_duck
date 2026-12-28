@@ -81,7 +81,7 @@ const TITLE_CASE: Record<string, string> = {
   invalid: 'Invalid',
   duplicate: 'Duplicate scan',
   expired: 'Expired',
-  wrong_time: 'Outside window',
+  wrong_time: 'Wrong booking date',
   not_started: 'Not started',
 }
 

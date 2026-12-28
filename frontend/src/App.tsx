@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { RealtimeProvider } from './context/RealtimeContext'
@@ -5,31 +6,74 @@ import { ToastProvider } from './context/ToastContext'
 import { AppShell } from './components/layout/AppShell'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
-import { DriverDashboard } from './pages/driver/DriverDashboard'
-import { DriverBookingsPage } from './pages/driver/DriverBookingsPage'
-import { NewBookingPage } from './pages/driver/NewBookingPage'
-import { DriverQueuePage } from './pages/driver/DriverQueuePage'
-import { DriverQRPage } from './pages/driver/DriverQRPage'
-import { StaffDashboard } from './pages/staff/StaffDashboard'
-import { StaffQueuePage } from './pages/staff/StaffQueuePage'
-import { DockBoard } from './pages/staff/StaffDockBoard'
-import { QRVerifyPage } from './pages/staff/QRVerifyPage'
-import { AdminDashboard } from './pages/admin/AdminDashboard'
-import { AdminBookingsPage } from './pages/admin/AdminBookingsPage'
-import { AdminDocksPage } from './pages/admin/AdminDocksPage'
-import { AdminAnalyticsPage } from './pages/admin/AdminAnalyticsPage'
-import { AdminUsersPage } from './pages/admin/AdminUsersPage'
-import { AdminAuditLogsPage } from './pages/admin/AdminAuditLogsPage'
-import { AdminSettingsPage } from './pages/admin/AdminSettingsPage'
 import { Spinner } from './components/ui'
 import type { Role } from './types'
+
+const DriverDashboard = lazy(() =>
+  import('./pages/driver/DriverDashboard').then((module) => ({ default: module.DriverDashboard })),
+)
+const DriverBookingsPage = lazy(() =>
+  import('./pages/driver/DriverBookingsPage').then((module) => ({
+    default: module.DriverBookingsPage,
+  })),
+)
+const NewBookingPage = lazy(() =>
+  import('./pages/driver/NewBookingPage').then((module) => ({ default: module.NewBookingPage })),
+)
+const DriverQueuePage = lazy(() =>
+  import('./pages/driver/DriverQueuePage').then((module) => ({ default: module.DriverQueuePage })),
+)
+const DriverQRPage = lazy(() =>
+  import('./pages/driver/DriverQRPage').then((module) => ({ default: module.DriverQRPage })),
+)
+const StaffDashboard = lazy(() =>
+  import('./pages/staff/StaffDashboard').then((module) => ({ default: module.StaffDashboard })),
+)
+const StaffQueuePage = lazy(() =>
+  import('./pages/staff/StaffQueuePage').then((module) => ({ default: module.StaffQueuePage })),
+)
+const DockBoard = lazy(() =>
+  import('./pages/staff/StaffDockBoard').then((module) => ({ default: module.DockBoard })),
+)
+const QRVerifyPage = lazy(() =>
+  import('./pages/staff/QRVerifyPage').then((module) => ({ default: module.QRVerifyPage })),
+)
+const AdminDashboard = lazy(() =>
+  import('./pages/admin/AdminDashboard').then((module) => ({ default: module.AdminDashboard })),
+)
+const AdminBookingsPage = lazy(() =>
+  import('./pages/admin/AdminBookingsPage').then((module) => ({
+    default: module.AdminBookingsPage,
+  })),
+)
+const AdminDocksPage = lazy(() =>
+  import('./pages/admin/AdminDocksPage').then((module) => ({ default: module.AdminDocksPage })),
+)
+const AdminAnalyticsPage = lazy(() =>
+  import('./pages/admin/AdminAnalyticsPage').then((module) => ({
+    default: module.AdminAnalyticsPage,
+  })),
+)
+const AdminUsersPage = lazy(() =>
+  import('./pages/admin/AdminUsersPage').then((module) => ({ default: module.AdminUsersPage })),
+)
+const AdminAuditLogsPage = lazy(() =>
+  import('./pages/admin/AdminAuditLogsPage').then((module) => ({
+    default: module.AdminAuditLogsPage,
+  })),
+)
+const AdminSettingsPage = lazy(() =>
+  import('./pages/admin/AdminSettingsPage').then((module) => ({
+    default: module.AdminSettingsPage,
+  })),
+)
 
 function RoleRoute({ role, children }: { role: Role; children: React.ReactNode }) {
   const { user, loading } = useAuth()
   if (loading) return <Spinner label="Loading session" />
   if (!user) return <Navigate to="/login" replace />
   if (user.role !== role) return <Navigate to={`/${user.role}`} replace />
-  return <>{children}</>
+  return <Suspense fallback={<Spinner label="Opening workspace" />}>{children}</Suspense>
 }
 
 function AuthenticatedApp() {

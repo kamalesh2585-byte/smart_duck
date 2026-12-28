@@ -1,8 +1,10 @@
-import { cloneElement, isValidElement, useId } from 'react'
+import { cloneElement, isValidElement, useEffect, useId, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import type {
   ButtonHTMLAttributes,
   InputHTMLAttributes,
   ReactNode,
+  CSSProperties,
   SelectHTMLAttributes,
 } from 'react'
 import { X } from 'lucide-react'
@@ -20,7 +22,7 @@ export function BrandMark({
       className={`inline-flex shrink-0 items-center justify-center rounded-md ${
         inverted
           ? 'border border-white/15 bg-white/10 text-white'
-          : 'bg-ink text-white shadow-control'
+          : 'bg-accent text-white shadow-control'
       } ${className}`}
       aria-hidden="true"
     >
@@ -66,7 +68,7 @@ export function Card({
   padded?: boolean
 }) {
   const hasHeader = Boolean(title || action || eyebrow)
-  const innerClass = padded ? `card-body ${bodyClassName}` : bodyClassName || 'card-body'
+  const innerClass = padded ? `card-body ${bodyClassName}` : bodyClassName
   return (
     <section className={`card ${className}`}>
       {hasHeader && (
@@ -86,7 +88,7 @@ export function Card({
 
 const BADGE_STYLES: Record<Tone, string> = {
   neutral: 'bg-gray-100 text-gray-700 ring-gray-200',
-  accent: 'bg-accent-soft text-accent ring-blue-200/80',
+  accent: 'bg-accent-soft text-accent ring-orange-200/80',
   success: 'bg-success-soft text-success ring-emerald-200/80',
   warning: 'bg-warning-soft text-warning ring-amber-200/90',
   danger: 'bg-danger-soft text-danger ring-red-200/80',
@@ -224,6 +226,7 @@ export function Button({
   return (
     <button
       className={`${variants[variant]} ${size === 'sm' ? 'btn-sm' : ''} ${className}`}
+      aria-busy={loading || undefined}
       disabled={disabled || loading}
       {...rest}
     >
@@ -258,7 +261,14 @@ export function Field({
       : children
   return (
     <div>
-      <label className="label" htmlFor={generatedId}>
+      <label
+        className="label"
+        htmlFor={
+          isValidElement<{ id?: string }>(children)
+            ? (children.props.id ?? generatedId)
+            : generatedId
+        }
+      >
         {labelText}
       </label>
       {control}
@@ -298,35 +308,100 @@ export function Modal({
   footer?: ReactNode
   width?: string
 }) {
+  const titleId = useId()
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  useEffect(() => {
+    if (!open) return
+    const previousFocus = document.activeElement as HTMLElement | null
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const dialog = dialogRef.current
+    const focusable = () =>
+      Array.from(
+        dialog?.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]',
+        ) ?? [],
+      ).filter((element) => element.getClientRects().length > 0)
+    const firstControl = dialog?.querySelector<HTMLElement>(
+      'input:not(:disabled), select:not(:disabled), textarea:not(:disabled)',
+    )
+    ;(firstControl ?? dialog)?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        closeRef.current()
+        return
+      }
+      if (event.key !== 'Tab') return
+      const controls = focusable()
+      const first = controls[0]
+      const last = controls[controls.length - 1]
+      if (!first) {
+        event.preventDefault()
+        dialog?.focus()
+        return
+      }
+      if (
+        event.shiftKey &&
+        (document.activeElement === first || document.activeElement === dialog)
+      ) {
+        event.preventDefault()
+        last?.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = previousOverflow
+      previousFocus?.focus()
+    }
+  }, [open])
   if (!open) return null
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[1px] animate-fade-in"
-      role="dialog"
-      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-[3px] animate-fade-in"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
     >
       <div
-        className={`w-full ${width} overflow-hidden rounded-xl border border-line bg-surface shadow-popover`}
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className={`w-full ${width} overflow-hidden rounded-2xl border border-line bg-surface shadow-popover outline-none`}
       >
-        <div className="flex items-center justify-between border-b border-line px-5 py-4">
-          <h3 className="text-[15px] font-semibold tracking-tight text-ink">{title}</h3>
+        <div className="flex items-center justify-between border-b border-line px-6 py-5">
+          <div>
+            <p className="overline mb-1">Dockline workspace</p>
+            <h3 id={titleId} className="text-[17px] font-semibold tracking-tight text-ink">
+              {title}
+            </h3>
+          </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-md p-1 text-muted transition-colors hover:bg-gray-100 hover:text-ink"
+            className="rounded-full bg-subtle p-2 text-muted transition-colors hover:bg-gray-100 hover:text-ink"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="max-h-[70vh] overflow-y-auto p-5 scrollbar-thin">{children}</div>
+        <div className="max-h-[65vh] overflow-y-auto p-6 scrollbar-thin">{children}</div>
         {footer && (
-          <div className="flex justify-end gap-2 border-t border-line bg-subtle px-5 py-3.5">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-line bg-subtle px-6 py-4">
             {footer}
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
@@ -354,13 +429,27 @@ export function StatCard({
   progress?: number
 }) {
   return (
-    <div className="card flex flex-col justify-between p-5 transition-shadow duration-150 hover:shadow-card-hover">
+    <div
+      className="stat-card card flex flex-col justify-between p-5 transition-colors duration-150"
+      style={
+        {
+          '--stat-color':
+            tone === 'accent'
+              ? '#C64B16'
+              : tone === 'success'
+                ? '#0F7A52'
+                : tone === 'warning'
+                  ? '#B45309'
+                  : '#cdd2c4',
+        } as CSSProperties
+      }
+    >
       <div className="flex items-center justify-between gap-3">
         <p className="text-[12.5px] font-medium text-muted">{title}</p>
-        {icon && <span className={`shrink-0 ${STAT_ICON_STYLES[tone]}`}>{icon}</span>}
+        {icon && <span className={`stat-icon shrink-0 ${STAT_ICON_STYLES[tone]}`}>{icon}</span>}
       </div>
       <div className="mt-3">
-        <p className="tabular text-[28px] font-semibold leading-none tracking-[-0.03em] text-ink">
+        <p className="tabular text-[32px] font-semibold leading-none tracking-[-0.03em] text-ink">
           {value}
         </p>
         {caption && <p className="mt-2 truncate text-xs text-muted">{caption}</p>}
@@ -419,7 +508,7 @@ export function Alert({
   children: ReactNode
 }) {
   const styles = {
-    info: 'border-blue-200/80 bg-accent-soft text-blue-900',
+    info: 'border-orange-200/80 bg-accent-soft text-orange-900',
     success: 'border-emerald-200/80 bg-success-soft text-emerald-900',
     warning: 'border-amber-200/90 bg-warning-soft text-amber-900',
     error: 'border-red-200/80 bg-danger-soft text-red-900',
@@ -441,7 +530,7 @@ export function Tabs<T extends string>({
   onChange: (value: T) => void
 }) {
   return (
-    <div className="flex gap-1 border-b border-line" role="tablist">
+    <div className="segmented-tabs" role="tablist">
       {items.map((item) => {
         const isActive = active === item.value
         return (
@@ -451,8 +540,8 @@ export function Tabs<T extends string>({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(item.value)}
-            className={`relative -mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-[13px] font-medium transition-colors ${
-              isActive ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-charcoal'
+            className={`segmented-tab flex items-center gap-2 ${
+              isActive ? 'text-ink' : 'hover:text-charcoal'
             }`}
           >
             {item.label}
@@ -482,7 +571,7 @@ export function DataTable({
   empty?: boolean
 }) {
   return (
-    <div className="overflow-x-auto scrollbar-thin">
+    <div className="table-wrap overflow-x-auto scrollbar-thin">
       <table className="table">
         <thead>
           <tr>

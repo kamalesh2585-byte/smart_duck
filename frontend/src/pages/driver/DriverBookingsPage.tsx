@@ -59,10 +59,8 @@ export function DriverBookingsPage() {
         title="My bookings"
         description="All your slot reservations and their live status."
         actions={
-          <Link to="/driver/book">
-            <Button variant="primary">
-              <CalendarPlus className="h-4 w-4" /> Book a slot
-            </Button>
+          <Link to="/driver/book" className="btn-primary ">
+            <CalendarPlus className="h-4 w-4" /> Book a slot
           </Link>
         }
       />

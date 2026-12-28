@@ -7,9 +7,9 @@ An end-to-end operations platform for booking warehouse time slots, allocating d
 - **Atomic slot booking** — `SELECT ... FOR UPDATE` locks on the truck and time slot prevent overbooking and overlapping truck reservations under concurrent requests.
 - **Scored dock allocation** — compatible docks are ranked by truck type, operation type, maintenance state, and current occupancy; assignments release the previous dock atomically.
 - **Live queues over WebSockets** — authenticated `/ws` hub broadcasts state changes (`booking:updated`, `queue:updated`, `dock:updated`, `qr:verified`) and targeted `notification` events. The client reconnects with backoff and refetches affected views.
-- **QR check-in passes** — per-booking opaque tokens (`SWQ-...`), QR PNG generation, camera/manual scanning, verification records, replay prevention, check-in window enforcement, and automatic token invalidation on cancellation.
+- **QR check-in passes** — per-booking opaque tokens (`SWQ-...`), QR PNG generation, camera/manual scanning, verification records, replay prevention, booking-date enforcement (warehouse timezone), and automatic token invalidation on cancellation.
 - **Dynamic wait-time estimation** — queue position, priority, service duration, and dock availability feed live ETA calculations.
-- **Role-based dashboards** — dedicated views for `driver`, `staff`, and `admin`, with DB-persisted notifications, audit logs, analytics, and CSV export.
+- **Role-based dashboards** — dedicated views for `driver`, `staff`, and `admin`, with DB-persisted notifications, audit logs, analytics, and PDF export.
 - **Timezone-correct scheduling** — all instants are stored UTC-aware; `slot_date`, `start_time`, and `end_time` are interpreted in the warehouse's IANA timezone, including overnight slot windows.
 
 ## Architecture
@@ -76,7 +76,7 @@ Seeded by `python -m app.seed` (idempotent, development only). Password for all 
 
 | Role | Email | UI home |
 | --- | --- | --- |
-| Admin | `admin@warehouse.demo` | `/admin` — overview, analytics, CSV export, users, docks/slots, queue, QR verification, audit log, settings |
+| Admin | `admin@warehouse.demo` | `/admin` — overview, analytics, PDF export, users, docks/slots, queue, QR verification, audit log, settings |
 | Staff | `staff1@warehouse.demo` | `/staff` — operations console, live queue, dock board, QR check-in |
 | Driver | `driver1@warehouse.demo` | `/driver` — overview, my bookings, book a slot, live queue, QR pass |
 
@@ -99,11 +99,11 @@ cd backend
 2. Same truck double-booking in overlapping time windows is rejected.
 3. Dock assignment respects compatibility, maintenance, and occupancy.
 4. Priority and FIFO ordering of the live queue.
-5. QR verification, check-in window, and replay prevention.
+5. QR verification, booking-date enforcement, and replay prevention.
 6. Cancellation releases capacity, queue position, and QR token.
 7. Dynamic wait-time estimation reflects queue/dock state.
 8. Role-based access control across driver, staff, and admin routes.
-9. Role dashboards, analytics report, and CSV export.
+9. Role dashboards, analytics report, and PDF export.
 10. Timezone-consistent scheduling, including overnight slot bounds.
 
 Additional tests cover database constraints, audit logging, and durability of lazily generated slot availability. **Tests truncate all tables**, so reseed with `.venv/bin/python -m app.seed` afterwards. Do not run two pytest processes concurrently against the same database.
@@ -124,3 +124,5 @@ Vitest covers authentication/RBAC routing, atomic booking submission, live WebSo
 ### Configuration
 
 See `.env.example` for all variables (`DATABASE_URL`, `JWT_SECRET_KEY`, token lifetimes, `CORS_ORIGINS`, rate limiting, and optional `VITE_API_BASE_URL` / `VITE_WS_BASE_URL`). The web app defaults to same-origin `/api` and `/ws`, which works behind the included Nginx reverse proxy.
+
+Gate passes are valid only on the booked `slot_date` in the warehouse timezone (midnight inclusive to next midnight exclusive). Downloading a pass on a different day does not change its valid date. Direct staff check-in enforces the same rule.

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { FleetHero } from '../../components/domain/FleetHero'
 import {
   Bar,
   BarChart,
@@ -21,7 +22,7 @@ import {
 } from 'lucide-react'
 import { useLiveData } from '../../hooks/useLiveData'
 import { api } from '../../lib/api'
-import { Button, Card, Progress, Spinner, StatCard } from '../../components/ui'
+import { Card, Progress, Spinner, StatCard } from '../../components/ui'
 import { PageHeader } from '../../components/domain/PageHeader'
 import { QueueSummary, QueueView } from '../../components/domain/QueueView'
 import type { DockStatus } from '../../types'
@@ -50,7 +51,7 @@ function QuickLink({
       to={to}
       className="card group flex items-center gap-3.5 p-4 transition-all duration-150 hover:border-gray-300 hover:shadow-card-hover"
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-subtle text-charcoal ring-1 ring-inset ring-line transition-colors group-hover:bg-accent-soft group-hover:text-accent group-hover:ring-blue-200/80">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-subtle text-charcoal ring-1 ring-inset ring-line transition-colors group-hover:bg-accent-soft group-hover:text-accent group-hover:ring-orange-200/80">
         {icon}
       </span>
       <div className="min-w-0 flex-1">
@@ -90,20 +91,17 @@ export function AdminDashboard() {
         description="Today's warehouse throughput, dock utilisation and live queue."
         actions={
           <>
-            <Link to="/admin/analytics">
-              <Button variant="secondary">
-                <CalendarDays className="h-4 w-4" /> Analytics
-              </Button>
+            <Link to="/admin/analytics" className="btn-secondary ">
+              <CalendarDays className="h-4 w-4" /> Analytics
             </Link>
-            <Link to="/admin/verify">
-              <Button variant="primary">
-                <ScanLine className="h-4 w-4" /> QR verification
-              </Button>
+            <Link to="/admin/verify" className="btn-primary ">
+              <ScanLine className="h-4 w-4" /> QR verification
             </Link>
           </>
         }
       />
 
+      <FleetHero />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Bookings today"
@@ -145,24 +143,24 @@ export function AdminDashboard() {
                   margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
                   barGap={4}
                 >
-                  <CartesianGrid stroke="#F1F3F5" vertical={false} />
+                  <CartesianGrid stroke="#EFF1E9" vertical={false} />
                   <XAxis
                     dataKey="date"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fontSize: 12, fill: '#6B7280' }}
+                    tick={{ fontSize: 12, fill: '#737B6B' }}
                     tickFormatter={(v: string) => v.slice(5)}
                   />
                   <YAxis
                     allowDecimals={false}
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fontSize: 12, fill: '#6B7280' }}
+                    tick={{ fontSize: 12, fill: '#737B6B' }}
                   />
                   <Tooltip
-                    cursor={{ fill: '#F6F7F9' }}
+                    cursor={{ fill: '#F5F5F0' }}
                     contentStyle={{
-                      border: '1px solid #E5E7EB',
+                      border: '1px solid #E6E8DF',
                       borderRadius: 8,
                       fontSize: 12,
                       boxShadow: '0 8px 24px rgba(17, 24, 39, 0.08)',
@@ -172,7 +170,7 @@ export function AdminDashboard() {
                   <Bar
                     dataKey="bookings"
                     name="Bookings"
-                    fill="#1A56DB"
+                    fill="#C64B16"
                     radius={[3, 3, 0, 0]}
                     maxBarSize={28}
                   />

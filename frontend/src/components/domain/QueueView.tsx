@@ -88,7 +88,7 @@ export function QueueView({
           </td>
           <td>
             {entry.dock_number ? (
-              <span className="mono inline-flex items-center gap-1.5 rounded-md bg-accent-soft px-2 py-0.5 text-[11.5px] font-medium text-accent ring-1 ring-inset ring-blue-200/80">
+              <span className="mono inline-flex items-center gap-1.5 rounded-md bg-accent-soft px-2 py-0.5 text-[11.5px] font-medium text-accent ring-1 ring-inset ring-orange-200/80">
                 <StatusDot tone="accent" /> {entry.dock_number}
               </span>
             ) : (

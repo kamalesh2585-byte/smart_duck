@@ -104,16 +104,16 @@ export function AppShell() {
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col border-r border-line bg-surface transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+        className={`sidebar fixed inset-y-0 left-0 z-40 flex w-[252px] flex-col border-r border-white/5 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0 shadow-popover' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-14 items-center justify-between px-4">
+        <div className="flex h-20 items-center justify-between px-5">
           <div className="flex items-center gap-2.5">
             <BrandMark />
             <div className="leading-none">
-              <p className="text-[14.5px] font-semibold tracking-[-0.02em] text-ink">Dockline</p>
-              <p className="mt-0.5 text-[10.5px] text-muted">Warehouse ops</p>
+              <p className="sidebar-brand font-bold">Dockline</p>
+              <p className="sidebar-kicker mt-1">Warehouse ops</p>
             </div>
           </div>
           <button
@@ -126,7 +126,7 @@ export function AppShell() {
           </button>
         </div>
 
-        <div className="mx-3 mt-1 flex items-center gap-2.5 rounded-lg border border-line bg-subtle px-3 py-2">
+        <div className="facility-panel mx-4 mt-1 flex items-center gap-2.5 rounded-lg border border-line bg-subtle px-3 py-2">
           <Building2 className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.7} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-medium text-ink">{facilityName}</p>
@@ -143,7 +143,7 @@ export function AppShell() {
             if (sectionItems.length === 0) return null
             return (
               <div key={section.title}>
-                <p className="px-2.5 pb-1.5 text-[11px] font-medium text-muted">{section.title}</p>
+                <p className="nav-section px-3 pb-2">{section.title}</p>
                 <div className="space-y-0.5">
                   {sectionItems.map((item) => {
                     const Icon = ICONS[item.icon as IconName] ?? LayoutDashboard
@@ -154,10 +154,8 @@ export function AppShell() {
                         end={item.path === `/${user.role}`}
                         onClick={() => setMobileOpen(false)}
                         className={({ isActive }) =>
-                          `flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13.5px] transition-colors ${
-                            isActive
-                              ? 'bg-gray-100/90 font-medium text-ink'
-                              : 'text-charcoal hover:bg-gray-50 hover:text-ink'
+                          `nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-[12px] ${
+                            isActive ? 'active font-semibold' : ''
                           }`
                         }
                       >
@@ -179,8 +177,8 @@ export function AppShell() {
           })}
         </nav>
 
-        <div className="border-t border-line p-3">
-          <div className="mb-2 flex items-center justify-between gap-2 rounded-md bg-subtle px-2.5 py-2">
+        <div className="sidebar-footer border-t p-4">
+          <div className="sync-panel mb-3 flex items-center justify-between gap-2 rounded-lg px-2.5 py-2">
             <div className="flex items-center gap-2">
               <StatusDot
                 tone={
@@ -198,17 +196,17 @@ export function AppShell() {
           </div>
 
           <div className="flex items-center gap-2.5 px-1.5 py-1.5">
-            <Avatar name={user.full_name} />
+            <Avatar name={user.full_name} tone="dark" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-medium text-ink">{user.full_name}</p>
-              <p className="truncate text-[11px] text-muted">{roleLabel(user.role)}</p>
+              <p className="profile-name truncate text-xs font-semibold">{user.full_name}</p>
+              <p className="profile-role truncate text-[10px]">{roleLabel(user.role)}</p>
             </div>
             <button
               type="button"
               onClick={handleLogout}
               title="Sign out"
               aria-label="Sign out"
-              className="rounded-md p-1.5 text-muted transition-colors hover:bg-gray-100 hover:text-ink"
+              className="signout rounded-lg p-2 transition-colors"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -217,7 +215,7 @@ export function AppShell() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-surface/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+        <header className="workspace-topbar sticky top-0 z-20 flex h-20 items-center justify-between border-b border-line bg-surface/95 px-4 backdrop-blur sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
@@ -263,8 +261,10 @@ export function AppShell() {
             <NotificationCenter />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-6 sm:px-6 sm:py-7 lg:px-8">
-          <Outlet />
+        <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-7 sm:py-7 lg:px-9">
+          <div key={location.pathname} className="workspace-content">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

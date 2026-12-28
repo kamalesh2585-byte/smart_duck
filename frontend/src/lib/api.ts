@@ -292,13 +292,13 @@ export const api = {
       get<AnalyticsReport>(
         `/analytics/report${buildQuery({ start_date: startDate, end_date: endDate, warehouse_id: warehouseId })}`,
       ),
-    reportCsvUrl: (startDate?: string, endDate?: string, warehouseId?: number) => {
+    reportPdfUrl: (startDate?: string, endDate?: string, warehouseId?: number) => {
       const query = buildQuery({
         start_date: startDate,
         end_date: endDate,
         warehouse_id: warehouseId,
       })
-      return `${API_BASE}/analytics/report.csv${query}`
+      return `${API_BASE}/analytics/report.pdf${query}`
     },
   },
   notifications: {
@@ -308,8 +308,8 @@ export const api = {
   },
 }
 
-export function downloadCsv(startDate?: string, endDate?: string, warehouseId?: number): void {
-  const url = api.analytics.reportCsvUrl(startDate, endDate, warehouseId)
+export function downloadPdf(startDate?: string, endDate?: string, warehouseId?: number): void {
+  const url = api.analytics.reportPdfUrl(startDate, endDate, warehouseId)
   const token = getAccessToken()
   fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
     .then((res) => {
@@ -320,7 +320,7 @@ export function downloadCsv(startDate?: string, endDate?: string, warehouseId?: 
       const objectUrl = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = objectUrl
-      link.download = `warehouse-report-${startDate ?? 'latest'}.csv`
+      link.download = `warehouse-report-${startDate ?? 'latest'}.pdf`
       document.body.appendChild(link)
       link.click()
       link.remove()
@@ -329,7 +329,7 @@ export function downloadCsv(startDate?: string, endDate?: string, warehouseId?: 
     .catch(() => {
       window.dispatchEvent(
         new CustomEvent('dockline:toast', {
-          detail: { type: 'error', message: 'CSV export failed' },
+          detail: { type: 'error', message: 'PDF export failed' },
         }),
       )
     })

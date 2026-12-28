@@ -1,4 +1,4 @@
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy import select
@@ -7,10 +7,11 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.database import get_db
 from app.core.deps import require_roles
 from app.core.enums import UserRole
-from app.core.timezone import warehouse_now
+from app.core.timezone import local_to_utc, warehouse_now
 from app.models import Booking, User, Warehouse
 from app.schemas.analytics import AnalyticsReport, OverviewMetrics
-from app.services.analytics import get_analytics_report, get_overview_metrics, report_to_csv
+from app.services.analytics import get_analytics_report, get_overview_metrics
+from app.services.pdf_report import report_to_pdf
 
 router = APIRouter(prefix="/api/analytics", tags=["analytics"])
 
@@ -40,8 +41,8 @@ def report(
     return get_analytics_report(db, start_date or today - timedelta(days=6), end_date or today, warehouse_id)
 
 
-@router.get("/report.csv")
-def report_csv(
+@router.get("/report.pdf")
+def report_pdf(
     start_date: date | None = None,
     end_date: date | None = None,
     warehouse_id: int | None = None,
@@ -53,17 +54,20 @@ def report_csv(
     start = start_date or today - timedelta(days=6)
     end = end_date or today
     data = get_analytics_report(db, start, end, warehouse_id)
-    start_dt = datetime.combine(start, time.min, tzinfo=UTC)
-    end_dt = datetime.combine(end + timedelta(days=1), time.min, tzinfo=UTC)
+    start_dt = local_to_utc(datetime.combine(start, time.min), warehouse.timezone if warehouse else "UTC")
+    end_dt = local_to_utc(datetime.combine(end + timedelta(days=1), time.min), warehouse.timezone if warehouse else "UTC")
+    conditions = [Booking.created_at >= start_dt, Booking.created_at < end_dt]
+    if warehouse:
+        conditions.append(Booking.warehouse_id == warehouse.id)
     bookings = db.scalars(
         select(Booking)
-        .where(Booking.created_at >= start_dt, Booking.created_at < end_dt)
+        .where(*conditions)
         .options(selectinload(Booking.truck), selectinload(Booking.time_slot))
         .order_by(Booking.created_at.desc())
     ).all()
-    content = report_to_csv(data, bookings)
+    content = report_to_pdf(data, bookings)
     return Response(
         content=content,
-        media_type="text/csv",
-        headers={"Content-Disposition": f'attachment; filename="warehouse-report-{start}-to-{end}.csv"'},
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="warehouse-report-{start}-to-{end}.pdf"'},
     )

@@ -4,23 +4,23 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: '#F6F7F9',
+        canvas: '#F5F5F0',
         surface: '#FFFFFF',
-        subtle: '#F9FAFB',
-        ink: '#111827',
-        charcoal: '#374151',
-        muted: '#6B7280',
-        line: '#E5E7EB',
-        'line-strong': '#D1D5DB',
+        subtle: '#F7F8F3',
+        ink: '#242821',
+        charcoal: '#485043',
+        muted: '#737B6B',
+        line: '#E6E8DF',
+        'line-strong': '#D6DACD',
         navy: {
-          DEFAULT: '#111317',
-          raised: '#191C22',
-          border: '#262B34',
+          DEFAULT: '#20271F',
+          raised: '#2C3528',
+          border: '#3D4937',
         },
         accent: {
-          DEFAULT: '#1A56DB',
-          hover: '#1546B5',
-          soft: '#EFF4FF',
+          DEFAULT: '#C64B16',
+          hover: '#AA3B0C',
+          soft: '#FFF1E8',
         },
         success: {
           DEFAULT: '#0F7A52',
@@ -36,11 +36,11 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        sans: ['Manrope', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
         mono: ['IBM Plex Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(17, 24, 39, 0.04)',
+        card: '0 2px 4px rgba(32, 39, 31, 0.025)',
         'card-hover': '0 4px 12px rgba(17, 24, 39, 0.06), 0 1px 2px rgba(17, 24, 39, 0.03)',
         popover: '0 12px 32px rgba(17, 24, 39, 0.10), 0 2px 6px rgba(17, 24, 39, 0.04)',
         control: '0 1px 2px rgba(17, 24, 39, 0.05)',
@@ -48,8 +48,8 @@ export default {
       borderRadius: {
         DEFAULT: '6px',
         md: '7px',
-        lg: '10px',
-        xl: '12px',
+        lg: '12px',
+        xl: '16px',
       },
       keyframes: {
         'fade-in': {

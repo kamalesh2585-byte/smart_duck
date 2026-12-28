@@ -118,7 +118,7 @@ export function NewBookingPage() {
     <>
       <PageHeader
         title="Book a slot"
-        description="Reserve a time window. Capacity is enforced atomically across all drivers."
+        description="Choose a time that works for you. We will take care of the rest."
       />
       <form
         onSubmit={(event) => void submit(event)}
@@ -151,7 +151,7 @@ export function NewBookingPage() {
                         }}
                         className={`min-w-[116px] rounded-lg border px-3 py-2.5 text-left transition-colors ${
                           active
-                            ? 'border-accent bg-accent-soft text-ink ring-1 ring-inset ring-blue-200/80'
+                            ? 'border-accent bg-accent-soft text-ink ring-1 ring-inset ring-orange-200/80'
                             : 'border-line bg-surface hover:border-gray-300 hover:bg-subtle'
                         }`}
                       >
@@ -197,7 +197,7 @@ export function NewBookingPage() {
                             {chosen && <Check className="h-4 w-4 shrink-0" />}
                           </div>
                           <p
-                            className={`tabular mt-0.5 text-[11.5px] ${chosen ? 'text-blue-100' : 'text-muted'}`}
+                            className={`tabular mt-0.5 text-[11.5px] ${chosen ? 'text-orange-100' : 'text-muted'}`}
                           >
                             to {formatShortTime(slot.end_time)} ·{' '}
                             {full ? 'Full' : `${slot.available_count} of ${slot.capacity} left`}

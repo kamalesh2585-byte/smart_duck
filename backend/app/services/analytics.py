@@ -1,7 +1,4 @@
-import csv
-import io
 from collections import defaultdict
-from collections.abc import Sequence
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
@@ -239,41 +236,3 @@ def get_analytics_report(
         dock_utilization=utilization,
     )
 
-
-def report_to_csv(report: AnalyticsReport, bookings: Sequence[Booking]) -> str:
-    buffer = io.StringIO()
-    writer = csv.writer(buffer)
-    writer.writerow(["Smart Warehouse Operational Report", f"{report.start_date} to {report.end_date}"])
-    writer.writerow([])
-    for label, value in [
-        ("Total arrivals", report.total_arrivals),
-        ("Completed operations", report.completed_operations),
-        ("Cancelled bookings", report.cancelled_bookings),
-        ("No-show bookings", report.no_show_bookings),
-        ("Average wait (minutes)", report.average_wait_minutes),
-        ("Average loading (minutes)", report.average_loading_minutes),
-        ("Average unloading (minutes)", report.average_unloading_minutes),
-    ]:
-        writer.writerow([label, value])
-    writer.writerow([])
-    writer.writerow(["Date", "Bookings", "Completed", "Cancelled", "No-show"])
-    for point in report.daily_trends:
-        writer.writerow([point.date, point.bookings, point.completed, point.cancelled, point.no_show])
-    writer.writerow([])
-    writer.writerow(["Dock", "Completed operations", "Busy minutes", "Utilisation %"])
-    for dock in report.dock_utilization:
-        writer.writerow([dock.dock_number, dock.completed_operations, dock.busy_minutes, dock.utilization_percent])
-    writer.writerow([])
-    writer.writerow(["Booking reference", "Truck", "Operation", "Status", "Slot date", "Created at (UTC)"])
-    for b in bookings:
-        writer.writerow(
-            [
-                b.reference,
-                b.truck.registration_number,
-                b.operation_type,
-                b.status,
-                b.time_slot.slot_date,
-                b.created_at.isoformat(),
-            ]
-        )
-    return buffer.getvalue()

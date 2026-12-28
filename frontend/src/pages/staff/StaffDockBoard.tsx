@@ -287,7 +287,7 @@ export function DockBoard({ canManageDocks = false }: { canManageDocks?: boolean
             />
           </Field>
           <p className="text-xs text-muted">
-            Compatibility with truck type, capacity and operation is enforced by the backend.
+            Choose a dock that supports this truck and its loading requirements.
           </p>
         </div>
       </Modal>

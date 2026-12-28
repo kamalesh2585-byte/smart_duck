@@ -382,9 +382,9 @@ def test_analytics_overview_and_csv(client: TestClient, db):
 
     report = client.get("/api/analytics/report", headers=admin_headers)
     assert report.status_code == 200 and report.json()["completed_operations"] >= 4
-    csv_response = client.get("/api/analytics/report.csv", headers=admin_headers)
-    assert csv_response.status_code == 200 and "text/csv" in csv_response.headers["content-type"]
-    assert "Total arrivals" in csv_response.text
+    pdf_response = client.get("/api/analytics/report.pdf", headers=admin_headers)
+    assert pdf_response.status_code == 200 and "application/pdf" in pdf_response.headers["content-type"]
+    assert pdf_response.content.startswith(b"%PDF-")
 
 
 def test_scenario_10_timezone_consistency(client: TestClient, db):

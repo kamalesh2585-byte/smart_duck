@@ -11,7 +11,7 @@ import {
 } from 'recharts'
 import { Download, SlidersHorizontal } from 'lucide-react'
 import { useLiveData } from '../../hooks/useLiveData'
-import { api, downloadCsv } from '../../lib/api'
+import { api, downloadPdf } from '../../lib/api'
 import {
   Button,
   Card,
@@ -25,7 +25,7 @@ import {
 import { PageHeader } from '../../components/domain/PageHeader'
 
 const TOOLTIP_STYLE = {
-  border: '1px solid #E5E7EB',
+  border: '1px solid #E6E8DF',
   borderRadius: 8,
   fontSize: 12,
   boxShadow: '0 8px 24px rgba(17, 24, 39, 0.08)',
@@ -52,8 +52,8 @@ export function AdminAnalyticsPage() {
         title="Analytics & reporting"
         description="Operational throughput, service times and dock utilisation."
         actions={
-          <Button variant="primary" onClick={() => downloadCsv(startDate, endDate)}>
-            <Download className="h-4 w-4" /> Export CSV
+          <Button variant="primary" onClick={() => downloadPdf(startDate, endDate)}>
+            <Download className="h-4 w-4" /> Export PDF
           </Button>
         }
       />
@@ -124,26 +124,26 @@ export function AdminAnalyticsPage() {
                       margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
                       barGap={3}
                     >
-                      <CartesianGrid stroke="#F1F3F5" vertical={false} />
+                      <CartesianGrid stroke="#EFF1E9" vertical={false} />
                       <XAxis
                         dataKey="date"
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fontSize: 12, fill: '#6B7280' }}
+                        tick={{ fontSize: 12, fill: '#737B6B' }}
                         tickFormatter={(v: string) => v.slice(5)}
                       />
                       <YAxis
                         allowDecimals={false}
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fontSize: 12, fill: '#6B7280' }}
+                        tick={{ fontSize: 12, fill: '#737B6B' }}
                       />
-                      <Tooltip cursor={{ fill: '#F6F7F9' }} contentStyle={TOOLTIP_STYLE} />
+                      <Tooltip cursor={{ fill: '#F5F5F0' }} contentStyle={TOOLTIP_STYLE} />
                       <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
                       <Bar
                         dataKey="bookings"
                         name="Bookings"
-                        fill="#1A56DB"
+                        fill="#C64B16"
                         radius={[3, 3, 0, 0]}
                         maxBarSize={24}
                       />
@@ -172,19 +172,19 @@ export function AdminAnalyticsPage() {
                       data={report.dock_utilization}
                       margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
                     >
-                      <CartesianGrid stroke="#F1F3F5" vertical={false} />
+                      <CartesianGrid stroke="#EFF1E9" vertical={false} />
                       <XAxis
                         dataKey="dock_number"
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fontSize: 12, fill: '#6B7280' }}
+                        tick={{ fontSize: 12, fill: '#737B6B' }}
                       />
                       <YAxis
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fontSize: 12, fill: '#6B7280' }}
+                        tick={{ fontSize: 12, fill: '#737B6B' }}
                       />
-                      <Tooltip cursor={{ fill: '#F6F7F9' }} contentStyle={TOOLTIP_STYLE} />
+                      <Tooltip cursor={{ fill: '#F5F5F0' }} contentStyle={TOOLTIP_STYLE} />
                       <Bar
                         dataKey="busy_minutes"
                         name="Busy minutes"

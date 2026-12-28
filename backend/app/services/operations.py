@@ -14,6 +14,7 @@ from app.core.enums import (
     UserRole,
 )
 from app.core.errors import APIError
+from app.core.timezone import booking_day_bounds_utc
 from app.models import Booking, Dock, DockAssignment, Operation, QueueEntry, TimeSlot, User
 from app.services.audit import log_audit
 from app.services.booking import load_booking
@@ -46,6 +47,9 @@ def check_in_booking(db: Session, booking_id: int, actor: User) -> Booking:
         raise APIError(409, "check_in_not_allowed", f"Cannot check in a booking with status {booking.status}")
 
     now = datetime.now(UTC)
+    earliest, latest = booking_day_bounds_utc(booking.time_slot.slot_date, booking.warehouse.timezone)
+    if not earliest <= now < latest:
+        raise APIError(409, "wrong_check_in_date", "Check-in is allowed only on the booked warehouse date")
     booking.checked_in_at = now
     booking.status = BookingStatus.CHECKED_IN.value
     enter_queue(db, booking)

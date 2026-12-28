@@ -1,12 +1,17 @@
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict
+from typing import TypeVar, Generic
 
 
 class ORMModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class PaginatedResponse[T](BaseModel):
+
+
+T = TypeVar("T")
+
+class PaginatedResponse(BaseModel, Generic[T]):
     items: list[T]
     total: int
     page: int

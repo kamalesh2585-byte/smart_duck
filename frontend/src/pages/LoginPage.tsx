@@ -6,8 +6,6 @@ import { DEMO_ACCOUNTS } from '../lib/constants'
 import { ApiError } from '../lib/api'
 import { Alert, BrandMark, Button, Card, Field, Input } from '../components/ui'
 
-const DOCK_BAYS = ['D-01', 'D-02', 'D-03', 'D-04', 'D-05', 'D-06']
-
 export function LoginPage() {
   const { user, login } = useAuth()
   const navigate = useNavigate()
@@ -33,80 +31,64 @@ export function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen bg-canvas lg:grid-cols-[1.05fr_1fr]">
-      <div className="dock-grid relative hidden flex-col justify-between overflow-hidden bg-navy p-12 text-white lg:flex">
-        <div className="flex items-center gap-3">
-          <BrandMark inverted className="h-9 w-9" />
-          <div className="leading-none">
-            <p className="text-[15.5px] font-semibold tracking-[-0.02em]">Dockline</p>
-            <p className="mt-1 text-[11px] text-white/50">Warehouse operations</p>
+    <div className="grid min-h-screen bg-canvas lg:grid-cols-[1.15fr_1fr]">
+      <div className="auth-visual flex min-h-[320px] flex-col justify-between p-7 text-white sm:p-10 lg:min-h-screen lg:p-12">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <BrandMark className="h-10 w-10" />
+            <div>
+              <p className="text-2xl font-bold tracking-[-0.06em]">
+                Dockline<span className="text-orange-400">.</span>
+              </p>
+              <p className="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-white/60">
+                Connected logistics
+              </p>
+            </div>
           </div>
+          <span className="rounded-full border border-white/25 px-3 py-1.5 text-[10px] text-white/80">
+            Built for the road ahead
+          </span>
         </div>
-
-        <div className="relative z-10 max-w-lg">
-          <h1 className="text-[36px] font-semibold leading-[1.15] tracking-[-0.03em] text-white">
-            Calm, predictable dock scheduling for busy yards.
-          </h1>
-          <p className="mt-4 max-w-md text-[14.5px] leading-relaxed text-white/60">
-            Book carrier time slots without double-booking, allocate compatible bays automatically,
-            and move trucks through the gate with single-use QR passes.
+        <div className="mt-16 max-w-lg lg:mt-64">
+          <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.25em] text-orange-200">
+            Less waiting. More moving.
           </p>
-
-          {/* Subtle architectural dock bay diagram */}
-          <div className="mt-10 rounded-xl border border-white/10 bg-white/[0.03] p-5">
-            <div className="mb-3 flex items-center justify-between text-[11px] text-white/45">
-              <span>Yard bay layout</span>
-              <span className="mono">Loading &amp; unloading</span>
-            </div>
-            <div className="grid grid-cols-6 gap-2">
-              {DOCK_BAYS.map((bay, index) => (
-                <div
-                  key={bay}
-                  className="flex flex-col items-center gap-2 rounded-md border border-white/10 bg-white/[0.02] px-1.5 py-3"
-                >
-                  <span
-                    className={`h-10 w-full rounded-[3px] ${
-                      index === 1 || index === 4
-                        ? 'bg-[#3B82F6]/35 ring-1 ring-inset ring-[#60A5FA]/40'
-                        : index === 3
-                          ? 'bg-amber-400/20 ring-1 ring-inset ring-amber-300/35'
-                          : 'bg-emerald-400/20 ring-1 ring-inset ring-emerald-300/30'
-                    }`}
-                  />
-                  <span className="mono text-[10px] text-white/55">{bay}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <h1 className="text-[34px] font-semibold leading-[1.06] tracking-[-0.045em] sm:text-5xl lg:text-[56px]">
+            Great journeys
+            <br />
+            start with a<br />
+            <span className="text-orange-300">better arrival.</span>
+          </h1>
+          <p className="mt-5 max-w-sm text-[13px] leading-relaxed text-white/75">
+            One connected workspace for your drivers, your docks, and everything in between.
+          </p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-white/10 pt-6 text-xs text-white/55">
-          <span className="flex items-center gap-2">
-            <Lock className="h-3.5 w-3.5 text-white/40" /> Role-based consoles
+        <div className="mt-8 flex flex-wrap gap-2 text-[10px] text-white/80 lg:mt-12">
+          <span className="auth-feature flex items-center gap-2">
+            <Lock className="h-3 w-3" /> Secure access
           </span>
-          <span className="flex items-center gap-2">
-            <ScanLine className="h-3.5 w-3.5 text-white/40" /> Single-use QR check-in
+          <span className="auth-feature flex items-center gap-2">
+            <ScanLine className="h-3 w-3" /> QR check-in
           </span>
-          <span className="flex items-center gap-2">
-            <Radio className="h-3.5 w-3.5 text-white/40" /> Live WebSocket queue
+          <span className="auth-feature flex items-center gap-2">
+            <Radio className="h-3 w-3" /> Live yard updates
           </span>
         </div>
       </div>
 
       <div className="flex items-center justify-center px-6 py-10 sm:px-10">
         <div className="w-full max-w-[420px] animate-fade-in">
-          <div className="mb-8 flex items-center gap-2.5 lg:hidden">
+          <div className="mb-8 hidden items-center gap-2.5">
             <BrandMark />
             <span className="text-[15.5px] font-semibold tracking-tight text-ink">Dockline</span>
           </div>
 
-          <h2 className="text-[26px] font-semibold tracking-[-0.025em] text-ink">Sign in</h2>
-          <p className="mt-1.5 text-[13.5px] text-muted">
-            Enter your credentials to open your warehouse console.
-          </p>
+          <p className="overline mb-3">Welcome to your workspace</p>
+          <h2 className="text-[32px] font-semibold tracking-[-0.025em] text-ink">Sign in</h2>
+          <p className="mt-1.5 text-[13.5px] text-muted">Sign in and keep your day moving.</p>
 
-          <Card className="mt-6">
-            <form onSubmit={(event) => void submit(event)} className="space-y-4">
+          <Card className="mt-7" bodyClassName="p-6 sm:p-7">
+            <form onSubmit={(event) => void submit(event)} className="space-y-5">
               {error && <Alert type="error">{error}</Alert>}
               <Field labelText="Work email">
                 <Input
@@ -126,7 +108,12 @@ export function LoginPage() {
                   autoComplete="current-password"
                 />
               </Field>
-              <Button type="submit" variant="primary" loading={submitting} className="w-full">
+              <Button
+                type="submit"
+                variant="primary"
+                loading={submitting}
+                className="w-full !min-h-12"
+              >
                 Sign in <ArrowRight className="h-4 w-4" />
               </Button>
             </form>
@@ -166,7 +153,9 @@ export function LoginPage() {
                       </span>
                       {account.label}
                     </span>
-                    <span className="mono text-[11px] text-muted">{account.email}</span>
+                    <span className="hidden font-mono text-[10px] text-muted min-[380px]:inline">
+                      {account.email}
+                    </span>
                   </button>
                 )
               })}

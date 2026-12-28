@@ -119,7 +119,7 @@ export function DriverQRPage() {
           <Card className="overflow-hidden" padded={false}>
             <div className="border-b border-line bg-subtle px-5 py-3.5">
               <h2 className="card-title">Gate pass</h2>
-              <p className="mt-0.5 text-xs text-muted">Valid within the check-in window</p>
+              <p className="mt-0.5 text-xs text-muted">Valid only on the booked warehouse date</p>
             </div>
             <div className="p-5">
               {loading ? (

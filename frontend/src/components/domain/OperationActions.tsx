@@ -64,7 +64,7 @@ export function OperationActions({
           )
         }
       >
-        Start
+        {booking.operation_type === 'unloading' ? 'Start unloading' : 'Start loading'}
       </Button>
     )
   }
@@ -82,7 +82,7 @@ export function OperationActions({
           )
         }
       >
-        Complete
+        {booking.operation_type === 'unloading' ? 'Finish unloading' : 'Finish loading'}
       </Button>
     )
   }

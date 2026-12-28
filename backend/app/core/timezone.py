@@ -32,3 +32,11 @@ def slot_bounds_utc(slot_date: date, start_time: time, end_time: time, tz_name: 
 
 def to_local_iso(dt: datetime, tz_name: str) -> str:
     return dt.astimezone(get_zone(tz_name)).isoformat()
+
+
+def booking_day_bounds_utc(slot_date: date, tz_name: str) -> tuple[datetime, datetime]:
+    """A gate pass covers its booked warehouse calendar date, ending at midnight."""
+    return (
+        local_to_utc(datetime.combine(slot_date, time.min), tz_name),
+        local_to_utc(datetime.combine(slot_date + timedelta(days=1), time.min), tz_name),
+    )

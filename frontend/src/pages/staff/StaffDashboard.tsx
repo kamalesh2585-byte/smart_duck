@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
+import { FleetHero } from '../../components/domain/FleetHero'
 import { ArrowUpRight, ClipboardCheck, Clock, Layers, ScanLine, Truck } from 'lucide-react'
 import { useLiveData } from '../../hooks/useLiveData'
 import { api } from '../../lib/api'
-import { Button, Card, Spinner, StatCard } from '../../components/ui'
+import { Card, Spinner, StatCard } from '../../components/ui'
 import { PageHeader } from '../../components/domain/PageHeader'
 import { BookingTable } from '../../components/domain/BookingTable'
 import { OperationActions } from '../../components/domain/OperationActions'
@@ -33,19 +34,16 @@ export function StaffDashboard() {
         description="Live dock assignments, check-ins and queue progression."
         actions={
           <>
-            <Link to="/staff/docks">
-              <Button variant="secondary">
-                <Layers className="h-4 w-4" /> Dock board
-              </Button>
+            <Link to="/staff/docks" className="btn-secondary ">
+              <Layers className="h-4 w-4" /> Dock board
             </Link>
-            <Link to="/staff/verify">
-              <Button variant="primary">
-                <ScanLine className="h-4 w-4" /> QR check-in
-              </Button>
+            <Link to="/staff/verify" className="btn-primary ">
+              <ScanLine className="h-4 w-4" /> QR check-in
             </Link>
           </>
         }
       />
+      <FleetHero />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Waiting trucks"

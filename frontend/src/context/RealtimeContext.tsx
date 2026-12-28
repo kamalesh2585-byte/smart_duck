@@ -49,6 +49,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     let socket: WebSocket | null = null
     let reconnectTimer: number | undefined
     let heartbeatTimer: number | undefined
+    let refreshTimer: number | undefined
     let attempts = 0
     let disposed = false
     let wasConnected = false
@@ -88,8 +89,12 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         try {
           const event = JSON.parse(String(message.data)) as RealtimeEvent
           setLastEvent(event)
-          if (STATE_EVENTS.has(event.event)) {
-            setRevision((current) => current + 1)
+          if (STATE_EVENTS.has(event.event) && refreshTimer === undefined) {
+            // One operation can emit several events; refresh once per burst.
+            refreshTimer = window.setTimeout(() => {
+              refreshTimer = undefined
+              if (!disposed) setRevision((current) => current + 1)
+            }, 100)
           }
           listeners.current.forEach((listener) => listener(event))
         } catch {
@@ -129,6 +134,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     return () => {
       disposed = true
       window.clearTimeout(reconnectTimer)
+      window.clearTimeout(refreshTimer)
       window.clearInterval(heartbeatTimer)
       window.removeEventListener('dockline:unauthorized', onTokenChanged)
       socket?.close()

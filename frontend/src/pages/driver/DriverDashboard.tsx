@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
+import { FleetHero } from '../../components/domain/FleetHero'
 import { ArrowRight, CalendarPlus, Clock, ListOrdered, QrCode, Truck } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useLiveData } from '../../hooks/useLiveData'
 import { api } from '../../lib/api'
 import { formatDate, formatShortTime, formatWait, operationLabel } from '../../lib/format'
-import { Badge, Button, Card, EmptyState, Progress, Spinner, StatCard } from '../../components/ui'
+import { Badge, Card, EmptyState, Progress, Spinner, StatCard } from '../../components/ui'
 import { PageHeader } from '../../components/domain/PageHeader'
 import { BookingTable } from '../../components/domain/BookingTable'
 
@@ -31,20 +32,17 @@ export function DriverDashboard() {
         description="Manage your appointments, check-in pass and live queue position."
         actions={
           <>
-            <Link to="/driver/qr">
-              <Button variant="secondary">
-                <QrCode className="h-4 w-4" /> Check-in pass
-              </Button>
+            <Link to="/driver/qr" className="btn-secondary ">
+              <QrCode className="h-4 w-4" /> Check-in pass
             </Link>
-            <Link to="/driver/book">
-              <Button variant="primary">
-                <CalendarPlus className="h-4 w-4" /> Book a slot
-              </Button>
+            <Link to="/driver/book" className="btn-primary ">
+              <CalendarPlus className="h-4 w-4" /> Book a slot
             </Link>
           </>
         }
       />
 
+      <FleetHero />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Active bookings"
@@ -80,7 +78,7 @@ export function DriverDashboard() {
         >
           <div className="flex flex-wrap items-center justify-between gap-5">
             <div className="flex items-center gap-4">
-              <div className="flex h-16 w-16 flex-col items-center justify-center rounded-xl bg-accent-soft ring-1 ring-inset ring-blue-200/80">
+              <div className="flex h-16 w-16 flex-col items-center justify-center rounded-xl bg-accent-soft ring-1 ring-inset ring-orange-200/80">
                 <span className="text-[10.5px] font-medium text-accent/80">Pos.</span>
                 <span className="tabular text-2xl font-semibold leading-none text-accent">
                   #{position.position}
@@ -137,10 +135,8 @@ export function DriverDashboard() {
               </p>
             </div>
             <div className="border-t border-dashed border-line-strong pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
-              <Link to="/driver/qr">
-                <Button variant="primary" className="w-full sm:w-auto">
-                  <QrCode className="h-4 w-4" /> Show QR pass <ArrowRight className="h-4 w-4" />
-                </Button>
+              <Link to="/driver/qr" className="btn-primary w-full sm:w-auto">
+                <QrCode className="h-4 w-4" /> Show QR pass <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>

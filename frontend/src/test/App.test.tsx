@@ -36,7 +36,9 @@ describe('Authentication and role-based routing', () => {
     expect(screen.getByRole('button', { name: /sign in/i })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /sign in/i }))
 
-    expect(await screen.findByText('Operations overview')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Operations overview', {}, { timeout: 5000 }),
+    ).toBeInTheDocument()
     expect(localStorage.getItem('dockline.access_token')).toBe('access-token')
     expect(calls.some((c) => c.path === '/api/auth/login')).toBe(true)
   })

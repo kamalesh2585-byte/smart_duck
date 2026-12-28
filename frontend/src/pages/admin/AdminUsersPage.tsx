@@ -121,7 +121,7 @@ export function AdminUsersPage() {
     <>
       <PageHeader
         title="Users & roles"
-        description="Backend-enforced role permissions for drivers, staff and administrators."
+        description="The right access for every driver, team member, and administrator."
         actions={
           <Button variant="primary" onClick={openCreate}>
             <Plus className="h-4 w-4" /> Add user
