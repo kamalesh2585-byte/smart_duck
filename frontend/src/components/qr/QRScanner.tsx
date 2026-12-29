@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import jsQR from 'jsqr'
 import { Camera, CameraOff, ScanLine } from 'lucide-react'
 import { Alert, Button, Field, Input } from '../ui'
 
@@ -14,6 +13,8 @@ export function QRScanner({ onScan, scanningLabel = 'Start camera' }: QRScannerP
   const streamRef = useRef<MediaStream | null>(null)
   const frameRef = useRef<number | null>(null)
   const activeRef = useRef(false)
+  const decoderRef = useRef<typeof import('jsqr').default | null>(null)
+  const lastScanRef = useRef(0)
   const [cameraOn, setCameraOn] = useState(false)
   const [cameraError, setCameraError] = useState<string | null>(null)
   const [manual, setManual] = useState('')
@@ -32,16 +33,25 @@ export function QRScanner({ onScan, scanningLabel = 'Start camera' }: QRScannerP
 
   const scanFrame = useCallback(() => {
     if (!activeRef.current) return
+    const now = performance.now()
+    if (document.hidden || now - lastScanRef.current < 125) {
+      frameRef.current = requestAnimationFrame(scanFrame)
+      return
+    }
+    lastScanRef.current = now
     const video = videoRef.current
     const canvas = canvasRef.current
     if (video && canvas && video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
-      canvas.width = video.videoWidth
-      canvas.height = video.videoHeight
+      const scale = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight))
+      const width = Math.max(1, Math.round(video.videoWidth * scale))
+      const height = Math.max(1, Math.round(video.videoHeight * scale))
+      if (canvas.width !== width) canvas.width = width
+      if (canvas.height !== height) canvas.height = height
       const context = canvas.getContext('2d', { willReadFrequently: true })
       if (context) {
         context.drawImage(video, 0, 0, canvas.width, canvas.height)
         const imageData = context.getImageData(0, 0, canvas.width, canvas.height)
-        const decoded = jsQR(imageData.data, imageData.width, imageData.height, {
+        const decoded = decoderRef.current?.(imageData.data, imageData.width, imageData.height, {
           inversionAttempts: 'dontInvert',
         })
         if (decoded?.data) {
@@ -61,6 +71,8 @@ export function QRScanner({ onScan, scanningLabel = 'Start camera' }: QRScannerP
       return
     }
     try {
+      decoderRef.current ??= (await import('jsqr')).default
+      lastScanRef.current = 0
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: { ideal: 'environment' },

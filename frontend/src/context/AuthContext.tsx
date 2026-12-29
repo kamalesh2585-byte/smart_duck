@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { api, clearTokens, getAccessToken, setTokens } from '../lib/api'
+import { preloadPage } from '../lib/preloadPage'
 import type { Role, User } from '../types'
 
 interface AuthContextValue {
@@ -31,6 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false)
       return
     }
+    preloadPage(window.location.pathname)
     try {
       const profile = await api.auth.me()
       setUser(profile)
@@ -52,6 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (email: string, password: string) => {
     const result = await api.auth.login(email, password)
     setTokens(result.access_token, result.refresh_token)
+    preloadPage(`/${result.user.role}`)
     setUser(result.user)
     return result.user
   }, [])
@@ -66,6 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }) => {
       const result = await api.auth.register(payload)
       setTokens(result.access_token, result.refresh_token)
+      preloadPage(`/${result.user.role}`)
       setUser(result.user)
       return result.user
     },

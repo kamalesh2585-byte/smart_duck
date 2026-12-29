@@ -13,9 +13,9 @@ import type { DailyAvailability, OperationType, TimeSlot, Truck, Warehouse } fro
 export function NewBookingPage() {
   const navigate = useNavigate()
   const { toast } = useToast()
-  const { data: warehouses } = useLiveData(() => api.warehouses.list(), [])
+  const { data: warehouses } = useLiveData(() => api.warehouses.list(), [], [])
   const [warehouseId, setWarehouseId] = useState<number | null>(null)
-  const { data: trucks, refresh: refreshTrucks } = useLiveData(() => api.trucks.list(), [])
+  const { data: trucks, refresh: refreshTrucks } = useLiveData(() => api.trucks.list(), [], [])
   const [truckId, setTruckId] = useState<number | null>(null)
   const [operationType, setOperationType] = useState<OperationType>('unloading')
   const [goods, setGoods] = useState('')

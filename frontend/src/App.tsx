@@ -1,12 +1,12 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { RealtimeProvider } from './context/RealtimeContext'
 import { ToastProvider } from './context/ToastContext'
 import { AppShell } from './components/layout/AppShell'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
-import { Spinner } from './components/ui'
+import { WorkspaceLoader } from './components/ui/WorkspaceLoader'
 import type { Role } from './types'
 
 const DriverDashboard = lazy(() =>
@@ -70,15 +70,19 @@ const AdminSettingsPage = lazy(() =>
 
 function RoleRoute({ role, children }: { role: Role; children: React.ReactNode }) {
   const { user, loading } = useAuth()
-  if (loading) return <Spinner label="Loading session" />
+  if (loading) return <WorkspaceLoader role={role} fullScreen />
   if (!user) return <Navigate to="/login" replace />
   if (user.role !== role) return <Navigate to={`/${user.role}`} replace />
-  return <Suspense fallback={<Spinner label="Opening workspace" />}>{children}</Suspense>
+  return <Suspense fallback={<WorkspaceLoader role={role} />}>{children}</Suspense>
 }
 
 function AuthenticatedApp() {
   const { user, loading } = useAuth()
-  if (loading) return <Spinner label="Loading session" />
+  const location = useLocation()
+  const section = location.pathname.split('/')[1]
+  const role =
+    section === 'admin' || section === 'staff' || section === 'driver' ? section : undefined
+  if (loading) return <WorkspaceLoader role={role} fullScreen />
   if (!user) {
     return (
       <Routes>

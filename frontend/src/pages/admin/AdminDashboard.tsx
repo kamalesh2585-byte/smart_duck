@@ -1,15 +1,6 @@
 import { Link } from 'react-router-dom'
 import { FleetHero } from '../../components/domain/FleetHero'
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
+import { lazy, Suspense } from 'react'
 import {
   ArrowUpRight,
   CalendarDays,
@@ -26,6 +17,8 @@ import { Card, Progress, Spinner, StatCard } from '../../components/ui'
 import { PageHeader } from '../../components/domain/PageHeader'
 import { QueueSummary, QueueView } from '../../components/domain/QueueView'
 import type { DockStatus } from '../../types'
+
+const BookingVolumeChart = lazy(() => import('../../components/domain/BookingVolumeChart'))
 
 const STATUS_BAR: Record<DockStatus, string> = {
   available: 'bg-success',
@@ -67,7 +60,7 @@ export function AdminDashboard() {
   const { data: overview } = useLiveData(() => api.analytics.overview(), [])
   const { data: report } = useLiveData(() => api.analytics.report(), [])
   const { data: queue, loading } = useLiveData(() => api.queue.list(), [])
-  const { data: users } = useLiveData(() => api.users.list({ page_size: 1 }), [])
+  const { data: users } = useLiveData(() => api.users.list({ page_size: 1 }), [], [])
   const { data: docks } = useLiveData(() => api.docks.list(), [])
 
   const allDocks = docks ?? []
@@ -136,54 +129,15 @@ export function AdminDashboard() {
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2" title="Booking volume" subtitle="Last 7 days by outcome">
           {report ? (
-            <div className="h-[272px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={report.daily_trends}
-                  margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
-                  barGap={4}
-                >
-                  <CartesianGrid stroke="#EFF1E9" vertical={false} />
-                  <XAxis
-                    dataKey="date"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fontSize: 12, fill: '#737B6B' }}
-                    tickFormatter={(v: string) => v.slice(5)}
-                  />
-                  <YAxis
-                    allowDecimals={false}
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fontSize: 12, fill: '#737B6B' }}
-                  />
-                  <Tooltip
-                    cursor={{ fill: '#F5F5F0' }}
-                    contentStyle={{
-                      border: '1px solid #E6E8DF',
-                      borderRadius: 8,
-                      fontSize: 12,
-                      boxShadow: '0 8px 24px rgba(17, 24, 39, 0.08)',
-                    }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
-                  <Bar
-                    dataKey="bookings"
-                    name="Bookings"
-                    fill="#C64B16"
-                    radius={[3, 3, 0, 0]}
-                    maxBarSize={28}
-                  />
-                  <Bar
-                    dataKey="completed"
-                    name="Completed"
-                    fill="#0F7A52"
-                    radius={[3, 3, 0, 0]}
-                    maxBarSize={28}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <Suspense
+              fallback={
+                <div className="h-[272px]">
+                  <Spinner label="Loading chart" />
+                </div>
+              }
+            >
+              <BookingVolumeChart data={report.daily_trends} />
+            </Suspense>
           ) : (
             <Spinner />
           )}

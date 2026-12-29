@@ -7,7 +7,7 @@ import { api, ApiError } from '../../lib/api'
 
 export function AdminSettingsPage() {
   const { toast } = useToast()
-  const { data: warehouses, loading, refresh } = useLiveData(() => api.warehouses.list(), [])
+  const { data: warehouses, loading, refresh } = useLiveData(() => api.warehouses.list(), [], [])
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const warehouse = warehouses?.find((w) => w.id === selectedId) ?? warehouses?.[0]
   const [form, setForm] = useState({

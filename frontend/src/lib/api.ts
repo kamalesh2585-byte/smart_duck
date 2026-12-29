@@ -51,11 +51,13 @@ export function getAccessToken(): string | null {
 }
 
 export function setTokens(access: string, refresh: string): void {
+  invalidateApiCache()
   localStorage.setItem(TOKEN_KEY, access)
   localStorage.setItem(REFRESH_KEY, refresh)
 }
 
 export function clearTokens(): void {
+  invalidateApiCache()
   localStorage.removeItem(TOKEN_KEY)
   localStorage.removeItem(REFRESH_KEY)
 }
@@ -80,6 +82,7 @@ async function refreshAccessToken(): Promise<string | null> {
     refreshPromise = (async () => {
       try {
         const response = await fetch(`${API_BASE}/auth/refresh`, {
+          signal: AbortSignal.timeout(20000),
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ refresh_token: refresh }),
@@ -110,7 +113,11 @@ async function request<T>(path: string, options: RequestInit = {}, retry = true)
     headers.set('Content-Type', 'application/json')
   }
 
-  const response = await fetch(`${API_BASE}${path}`, { ...options, headers })
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers,
+    signal: options.signal ?? AbortSignal.timeout(20000),
+  })
   if (response.status === 401 && retry) {
     const newToken = await refreshAccessToken()
     if (newToken) return request<T>(path, options, false)
@@ -134,11 +141,35 @@ async function request<T>(path: string, options: RequestInit = {}, retry = true)
     }
     throw new ApiError(response.status, code, message, details)
   }
+  if (options.method && options.method !== 'GET') invalidateApiCache()
   if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }
 
-const get = <T>(path: string) => request<T>(path)
+// Share identical reads across components, including StrictMode's repeated mount.
+// Cache is short-lived, bounded, and scoped to the signed-in access token.
+const readCache = new Map<string, { promise: Promise<unknown>; expires: number }>()
+export function invalidateApiCache(): void {
+  readCache.clear()
+}
+
+function get<T>(path: string): Promise<T> {
+  const key = `${getAccessToken() ?? ''}:${path}`
+  const cached = readCache.get(key)
+  if (cached && cached.expires > Date.now()) return cached.promise as Promise<T>
+  if (readCache.size >= 100) readCache.delete(readCache.keys().next().value!)
+  const entry = { promise: request<T>(path), expires: Number.POSITIVE_INFINITY }
+  readCache.set(key, entry)
+  void entry.promise.then(
+    () => {
+      entry.expires = Date.now() + 5000
+    },
+    () => {
+      if (readCache.get(key) === entry) readCache.delete(key)
+    },
+  )
+  return entry.promise
+}
 const post = <T>(path: string, body?: unknown) =>
   request<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) })
 const patch = <T>(path: string, body: unknown) =>

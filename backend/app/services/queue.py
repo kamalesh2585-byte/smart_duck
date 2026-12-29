@@ -3,13 +3,12 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.enums import ActiveQueueStatuses, OperationType, QueueStatus, UserRole
+from app.core.enums import ActiveQueueStatuses, AssignmentStatus, OperationType, QueueStatus, UserRole
 from app.core.errors import APIError
 from app.core.timezone import slot_bounds_utc
-from app.models import Booking, Dock, QueueEntry
+from app.models import Booking, Dock, DockAssignment, QueueEntry
 from app.schemas.queue import QueueEntryOut, QueuePositionOut
 from app.services.audit import log_audit
-from app.services.dock_allocation import get_active_assignment
 from app.services.notifications import notify
 from app.services.wait_time import recalculate_estimates
 from app.websocket.events import queue_event
@@ -23,6 +22,7 @@ def active_queue_statement(warehouse_id: int | None = None):
             selectinload(QueueEntry.booking).selectinload(Booking.driver),
             selectinload(QueueEntry.booking).selectinload(Booking.truck),
             selectinload(QueueEntry.booking).selectinload(Booking.time_slot),
+            selectinload(QueueEntry.booking).selectinload(Booking.warehouse),
         )
         .order_by(QueueEntry.priority.desc(), QueueEntry.joined_at.asc(), QueueEntry.id.asc())
     )
@@ -34,16 +34,19 @@ def active_queue_statement(warehouse_id: int | None = None):
 def get_queue(db: Session, warehouse_id: int | None = None) -> list[QueueEntryOut]:
     entries = db.scalars(active_queue_statement(warehouse_id)).all()
     for wid in sorted({entry.warehouse_id for entry in entries}):
-        recalculate_estimates(db, wid)
+        recalculate_estimates(db, wid, entries=[entry for entry in entries if entry.warehouse_id == wid])
+    # One join replaces an assignment query and a dock lookup for every truck.
+    dock_by_booking = dict(db.execute(
+        select(DockAssignment.booking_id, Dock.dock_number)
+        .join(Dock, Dock.id == DockAssignment.dock_id)
+        .where(DockAssignment.booking_id.in_([entry.booking_id for entry in entries]),
+               DockAssignment.status == AssignmentStatus.ACTIVE.value)
+    ).all()) if entries else {}
     now = datetime.now(UTC)
     result: list[QueueEntryOut] = []
     for position, entry in enumerate(entries, start=1):
         booking = entry.booking
-        assignment = get_active_assignment(db, booking.id)
-        dock_number = None
-        if assignment is not None:
-            dock = db.get(Dock, assignment.dock_id)
-            dock_number = dock.dock_number if dock else None
+        dock_number = dock_by_booking.get(booking.id)
         scheduled_start = None
         if booking.time_slot is not None:
             scheduled_start, _ = slot_bounds_utc(

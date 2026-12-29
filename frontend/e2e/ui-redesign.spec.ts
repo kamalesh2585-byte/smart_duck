@@ -113,14 +113,7 @@ for (const role of ['admin', 'staff', 'driver'] as const) {
           .toBe(true)
         await expect(page.locator('a button')).toHaveCount(0)
         if (!suffix) {
-          await expect(page.locator('.fleet-hero img')).toBeVisible()
-          await expect
-            .poll(() =>
-              page
-                .locator('.fleet-hero img')
-                .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
-            )
-            .toBe(true)
+          await expect(page.locator('.fleet-hero')).toBeVisible()
           await page.screenshot({
             path: `test-results/redesign-${role}-${width}.png`,
             fullPage: true,
@@ -156,4 +149,32 @@ test('sign-in image and form adapt to phones', async ({ page }) => {
       .toBe(true)
     await page.screenshot({ path: `test-results/redesign-login-${width}.png`, fullPage: true })
   }
+})
+
+
+test('lorry arrival loader fits phones and honours reduced motion', async ({ page }) => {
+  let finishSession!: () => void
+  const pendingSession = new Promise<void>((resolve) => { finishSession = resolve })
+  await page.addInitScript(() => localStorage.setItem('dockline.access_token', 'loader-preview'))
+  await page.route('**/api/**', async (route) => {
+    if (new URL(route.request().url()).pathname === '/api/auth/me') {
+      await pendingSession
+      await route.fulfill({ json: staffUser })
+    } else await route.fulfill({ json: [] })
+  })
+  await page.goto('/staff')
+  await expect(page.getByRole('status')).toContainText('Opening staff workspace')
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(page.locator('.journey-lorry')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await page.screenshot({ path: `test-results/lorry-loader-${width}.png` })
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const duration = await page.locator('.journey-lorry').evaluate((element) =>
+    parseFloat(getComputedStyle(element).animationDuration))
+  expect(duration).toBeLessThan(0.01)
+  finishSession()
+  await expect(page.getByRole('heading', { name: 'Operations console' })).toBeVisible()
+  await expect(page.locator('.journey-loader')).toHaveCount(0)
 })

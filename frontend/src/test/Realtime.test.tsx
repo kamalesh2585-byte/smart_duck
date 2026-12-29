@@ -3,6 +3,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { ToastProvider } from '../context/ToastContext'
 import { RealtimeProvider } from '../context/RealtimeContext'
 import { DriverQueuePage } from '../pages/driver/DriverQueuePage'
+import { useLiveData } from '../hooks/useLiveData'
+import { api } from '../lib/api'
 import { installFetch, queueEntry, queuePosition } from './fixtures'
 
 type MockSocket = { emit: (event: object) => void; close: () => void }
@@ -72,4 +74,32 @@ describe('Realtime queue updates and reconnection', () => {
     await waitFor(() => expect(sockets().length).toBeGreaterThanOrEqual(2), { timeout: 5000 })
     await waitFor(() => expect(screen.getByText('Live updates reconnected')).toBeInTheDocument())
   })
+})
+
+function PerformanceProbe() {
+  useLiveData(() => api.warehouses.list(), [], [])
+  useLiveData(() => api.notifications.list(40), [], ['notification'])
+  useLiveData(() => api.queue.list(), [])
+  return <div>Performance probe</div>
+}
+
+it('combines event bursts without refetching static settings or unrelated notifications', async () => {
+  localStorage.setItem('dockline.access_token', 'performance-token')
+  const { calls } = installFetch([{ match: () => true, body: [] }])
+  render(
+    <RealtimeProvider>
+      <PerformanceProbe />
+    </RealtimeProvider>,
+  )
+  await waitFor(() => expect(calls).toHaveLength(3))
+  act(() => {
+    sockets()[0]?.emit({ event: 'pong' })
+    sockets()[0]?.emit({ event: 'queue:updated' })
+    sockets()[0]?.emit({ event: 'dock:updated' })
+    sockets()[0]?.emit({ event: 'booking:updated' })
+  })
+  await waitFor(() => expect(calls.filter((call) => call.path === '/api/queue')).toHaveLength(2))
+  expect(calls.filter((call) => call.path === '/api/warehouses')).toHaveLength(1)
+  expect(calls.filter((call) => call.path.startsWith('/api/notifications'))).toHaveLength(1)
+  expect(calls).toHaveLength(4)
 })

@@ -11,7 +11,7 @@ import { formatDateTime } from '../../lib/format'
 
 export function AdminDocksPage() {
   const { toast } = useToast()
-  const { data: warehouses } = useLiveData(() => api.warehouses.list(), [])
+  const { data: warehouses } = useLiveData(() => api.warehouses.list(), [], [])
   const { refresh: refreshDocks } = useLiveData(() => api.docks.list(), [])
   const { data: maintenances } = useLiveData(() => api.docks.maintenances(), [])
   const [createOpen, setCreateOpen] = useState(false)

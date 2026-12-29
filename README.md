@@ -126,3 +126,11 @@ Vitest covers authentication/RBAC routing, atomic booking submission, live WebSo
 See `.env.example` for all variables (`DATABASE_URL`, `JWT_SECRET_KEY`, token lifetimes, `CORS_ORIGINS`, rate limiting, and optional `VITE_API_BASE_URL` / `VITE_WS_BASE_URL`). The web app defaults to same-origin `/api` and `/ws`, which works behind the included Nginx reverse proxy.
 
 Gate passes are valid only on the booked `slot_date` in the warehouse timezone (midnight inclusive to next midnight exclusive). Downloading a pass on a different day does not change its valid date. Direct staff check-in enforces the same rule.
+
+### Performance
+
+For production, use `docker compose up --build` to serve the compiled frontend through Nginx. Vite and Uvicorn reload mode are development tools. Hashed frontend assets are cached for one year, while the HTML entry point is revalidated so deployments load the current version.
+
+The frontend shares concurrent GET requests and reuses responses for five seconds, scoped to the signed-in user. Successful mutations, manual refreshes, and batched live events invalidate cached reads. Requests time out after 20 seconds. Menu links preload their page on hover/focus; charts and camera decoding load separately. QR scanning is capped at eight decode attempts per second with a 640-pixel maximum frame dimension.
+
+Run `npm run build` then `npm run test:ui` in `frontend/` for desktop/mobile browser checks with mocked API responses, without modifying the database. If using installed Chrome instead of Playwright Chromium, set `PLAYWRIGHT_CHANNEL=chrome`. Run `.venv/Scripts/python.exe -m unittest discover -s unit_tests -v` from `backend/` for isolated PDF, gate-pass, and queue query-count regression checks.

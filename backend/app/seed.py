@@ -87,7 +87,7 @@ def seed(db: Session) -> dict:
         name="Northgate Distribution Center",
         code="NGD-01",
         address="1400 Northgate Industrial Pkwy, Columbus, OH 43228",
-        timezone="America/New_York",
+        timezone="Asia/Kolkata",
         opening_time=time(6, 0),
         closing_time=time(22, 0),
         operating_days=[0, 1, 2, 3, 4, 5, 6],

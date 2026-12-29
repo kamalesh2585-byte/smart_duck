@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { Badge, Button, Card, DataTable, Input, Select, Spinner, Tabs } from '../../components/ui'
 import { PageHeader } from '../../components/domain/PageHeader'
 import { BookingTable } from '../../components/domain/BookingTable'
@@ -13,16 +14,17 @@ import type { Booking, BookingStatus } from '../../types'
 export function AdminBookingsPage() {
   const { toast } = useToast()
   const [search, setSearch] = useState('')
+  const debouncedSearch = useDebouncedValue(search)
   const [status, setStatus] = useState('')
   const [tab, setTab] = useState<'active' | 'all'>('active')
   const { data, loading, refresh } = useLiveData(
     () =>
       api.bookings.list({
-        search: search || undefined,
+        search: debouncedSearch || undefined,
         status: status || undefined,
         page_size: 100,
       }),
-    [search, status],
+    [debouncedSearch, status],
   )
   const items = (data?.items ?? []).filter((booking) =>
     tab === 'active' ? !['completed', 'cancelled', 'no_show'].includes(booking.status) : true,

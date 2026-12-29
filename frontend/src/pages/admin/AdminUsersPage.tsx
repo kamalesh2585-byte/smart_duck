@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { Plus } from 'lucide-react'
 import {
   Alert,
@@ -23,12 +24,13 @@ import type { User } from '../../types'
 export function AdminUsersPage() {
   const { toast } = useToast()
   const [search, setSearch] = useState('')
+  const debouncedSearch = useDebouncedValue(search)
   const [role, setRole] = useState('')
   const { data, loading, refresh } = useLiveData(
-    () => api.users.list({ search: search || undefined, role: role || undefined, page_size: 100 }),
-    [search, role],
+    () => api.users.list({ search: debouncedSearch || undefined, role: role || undefined, page_size: 100 }),
+    [debouncedSearch, role],
   )
-  const { data: warehouses } = useLiveData(() => api.warehouses.list(), [])
+  const { data: warehouses } = useLiveData(() => api.warehouses.list(), [], [])
   const [open, setOpen] = useState(false)
   const [editTarget, setEditTarget] = useState<User | null>(null)
   const [form, setForm] = useState({

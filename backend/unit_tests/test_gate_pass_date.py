@@ -10,6 +10,21 @@ from app.services.qr import get_qr_code, verify_booking
 
 
 class GatePassDateTests(unittest.TestCase):
+    def test_december_29_pass_is_valid_in_india_while_new_york_is_december_28(self):
+        booking = self.booking()
+        booking.time_slot.slot_date = date(2026, 12, 29)
+        booking.reference = "SW-20261229-TEST"
+        with patch("app.services.qr.datetime") as clock, \
+                patch("app.services.qr._load_booking", return_value=booking), \
+                patch("app.services.qr.commit"), patch("app.services.qr.log_audit"), \
+                patch("app.services.qr.queue_event"):
+            clock.now.return_value = datetime(2026, 12, 29, 3, 43, 16, tzinfo=UTC)
+            result = verify_booking(
+                MagicMock(), QRVerifyRequest(booking_reference=booking.reference),
+                SimpleNamespace(id=3, role="admin"),
+            )
+            self.assertEqual(result.result.value, "valid")
+
     def booking(self):
         return SimpleNamespace(
             id=1, reference="SW-20261228-TEST", status="confirmed", checked_in_at=None,

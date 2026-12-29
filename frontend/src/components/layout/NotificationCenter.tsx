@@ -7,7 +7,7 @@ import { Button, EmptyState, StatusDot } from '../ui'
 
 export function NotificationCenter() {
   const [open, setOpen] = useState(false)
-  const { data, refresh } = useLiveData(() => api.notifications.list(40), [])
+  const { data, refresh } = useLiveData(() => api.notifications.list(40), [], ['notification'])
   const items = data ?? []
   const unread = items.filter((item) => !item.is_read).length
 

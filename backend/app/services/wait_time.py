@@ -145,23 +145,24 @@ def _initial_dock_availability(
     return available_at
 
 
-def recalculate_estimates(db: Session, warehouse_id: int) -> None:
+def recalculate_estimates(db: Session, warehouse_id: int, *, entries: Sequence[QueueEntry] | None = None) -> None:
     """Recompute queue positions and expected wait times from current DB state."""
     docks = db.scalars(
         select(Dock).where(Dock.warehouse_id == warehouse_id).order_by(Dock.id)
     ).all()
-    entries = db.scalars(
-        select(QueueEntry)
-        .where(
-            QueueEntry.warehouse_id == warehouse_id,
-            QueueEntry.status.in_(ActiveQueueStatuses.VALUES),
-        )
-        .options(
-            selectinload(QueueEntry.booking).selectinload(Booking.truck),
-            selectinload(QueueEntry.booking).selectinload(Booking.time_slot),
-        )
-        .order_by(QueueEntry.priority.desc(), QueueEntry.joined_at.asc(), QueueEntry.id.asc())
-    ).all()
+    if entries is None:
+        entries = db.scalars(
+            select(QueueEntry)
+            .where(
+                QueueEntry.warehouse_id == warehouse_id,
+                QueueEntry.status.in_(ActiveQueueStatuses.VALUES),
+            )
+            .options(
+                selectinload(QueueEntry.booking).selectinload(Booking.truck),
+                selectinload(QueueEntry.booking).selectinload(Booking.time_slot),
+            )
+            .order_by(QueueEntry.priority.desc(), QueueEntry.joined_at.asc(), QueueEntry.id.asc())
+        ).all()
 
     now = datetime.now(UTC)
     cache = DurationEstimates(db, warehouse_id)

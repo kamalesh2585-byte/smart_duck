@@ -24,6 +24,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useRealtime } from '../../context/RealtimeContext'
 import { useLiveData } from '../../hooks/useLiveData'
 import { api } from '../../lib/api'
+import { preloadPage } from '../../lib/preloadPage'
 import { NAV_ITEMS } from '../../lib/constants'
 import { roleLabel } from '../../lib/format'
 import { Avatar, BrandMark, StatusDot } from '../ui'
@@ -69,7 +70,7 @@ const SECTIONS: Record<string, { title: string; labels: string[] }[]> = {
 export function AppShell() {
   const { user, logout } = useAuth()
   const { status } = useRealtime()
-  const { data: warehouses } = useLiveData(() => api.warehouses.list(), [])
+  const { data: warehouses } = useLiveData(() => api.warehouses.list(), [], [])
   const navigate = useNavigate()
   const location = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -151,6 +152,9 @@ export function AppShell() {
                       <NavLink
                         key={item.path}
                         to={item.path}
+                        onPointerEnter={() => preloadPage(item.path)}
+                        onFocus={() => preloadPage(item.path)}
+                        onTouchStart={() => preloadPage(item.path)}
                         end={item.path === `/${user.role}`}
                         onClick={() => setMobileOpen(false)}
                         className={({ isActive }) =>

@@ -141,6 +141,7 @@ export function AdminAnalyticsPage() {
                       <Tooltip cursor={{ fill: '#F5F5F0' }} contentStyle={TOOLTIP_STYLE} />
                       <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
                       <Bar
+                        isAnimationActive={false}
                         dataKey="bookings"
                         name="Bookings"
                         fill="#C64B16"
@@ -148,6 +149,7 @@ export function AdminAnalyticsPage() {
                         maxBarSize={24}
                       />
                       <Bar
+                        isAnimationActive={false}
                         dataKey="completed"
                         name="Completed"
                         fill="#0F7A52"
@@ -155,6 +157,7 @@ export function AdminAnalyticsPage() {
                         maxBarSize={24}
                       />
                       <Bar
+                        isAnimationActive={false}
                         dataKey="no_show"
                         name="No-show"
                         fill="#B91C1C"
@@ -186,6 +189,7 @@ export function AdminAnalyticsPage() {
                       />
                       <Tooltip cursor={{ fill: '#F5F5F0' }} contentStyle={TOOLTIP_STYLE} />
                       <Bar
+                        isAnimationActive={false}
                         dataKey="busy_minutes"
                         name="Busy minutes"
                         fill="#374151"

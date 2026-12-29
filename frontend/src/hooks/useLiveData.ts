@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRealtime } from '../context/RealtimeContext'
-import { ApiError } from '../lib/api'
+import { ApiError, invalidateApiCache } from '../lib/api'
 
 export interface LiveDataResult<T> {
   data: T | null
@@ -9,8 +9,15 @@ export interface LiveDataResult<T> {
   refresh: () => Promise<void>
 }
 
-export function useLiveData<T>(fetcher: () => Promise<T>, deps: unknown[] = []): LiveDataResult<T> {
-  const { revision } = useRealtime()
+export function useLiveData<T>(
+  fetcher: () => Promise<T>,
+  deps: unknown[] = [],
+  events?: string[],
+): LiveDataResult<T> {
+  const { revision, changedEvents } = useRealtime()
+  const eventsRef = useRef(events)
+  eventsRef.current = events
+  const seenRevision = useRef(revision)
   const fetchRef = useRef(fetcher)
   fetchRef.current = fetcher
   const [data, setData] = useState<T | null>(null)
@@ -42,7 +49,25 @@ export function useLiveData<T>(fetcher: () => Promise<T>, deps: unknown[] = []):
       requestId.current += 1
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [load, revision, ...deps])
+  }, [load, ...deps])
 
-  return { data, loading, error, refresh: load }
+  useEffect(() => {
+    if (seenRevision.current === revision) return
+    seenRevision.current = revision
+    const relevant = eventsRef.current
+    if (
+      changedEvents === null ||
+      relevant === undefined ||
+      changedEvents.some((event) => relevant.includes(event))
+    ) {
+      void load()
+    }
+  }, [revision, changedEvents, load])
+
+  const refresh = useCallback(async () => {
+    invalidateApiCache()
+    await load()
+  }, [load])
+
+  return { data, loading, error, refresh }
 }

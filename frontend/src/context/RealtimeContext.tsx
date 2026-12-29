@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { getAccessToken } from '../lib/api'
+import { getAccessToken, invalidateApiCache } from '../lib/api'
 import type { RealtimeEvent } from '../types'
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'reconnecting' | 'offline'
@@ -10,6 +10,7 @@ type EventListener = (event: RealtimeEvent) => void
 interface RealtimeContextValue {
   status: ConnectionStatus
   revision: number
+  changedEvents: string[] | null
   lastEvent: RealtimeEvent | null
   subscribe: (listener: EventListener) => () => void
 }
@@ -34,6 +35,7 @@ function getWsBase(): string {
 export function RealtimeProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<ConnectionStatus>('connecting')
   const [revision, setRevision] = useState(0)
+  const [changedEvents, setChangedEvents] = useState<string[] | null>(null)
   const [lastEvent, setLastEvent] = useState<RealtimeEvent | null>(null)
   const listeners = useRef(new Set<EventListener>())
   const tokenRef = useRef<string | null>(getAccessToken())
@@ -53,6 +55,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     let attempts = 0
     let disposed = false
     let wasConnected = false
+    const pendingEvents = new Set<string>()
 
     const connect = () => {
       if (disposed) return
@@ -70,8 +73,12 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       socket.onopen = () => {
         attempts = 0
         setStatus('connected')
-        // On every (re)connection, force all live views to resynchronise.
-        setRevision((current) => current + 1)
+        // Initial mounts already load their data. Only resync after a reconnect.
+        if (wasConnected) {
+          setChangedEvents(null)
+          invalidateApiCache()
+          setRevision((current) => current + 1)
+        }
         heartbeatTimer = window.setInterval(() => {
           if (socket?.readyState === WebSocket.OPEN) socket.send('ping')
         }, 25000)
@@ -88,12 +95,19 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       socket.onmessage = (message) => {
         try {
           const event = JSON.parse(String(message.data)) as RealtimeEvent
+          if (!STATE_EVENTS.has(event.event)) return
+          pendingEvents.add(event.event)
           setLastEvent(event)
           if (STATE_EVENTS.has(event.event) && refreshTimer === undefined) {
             // One operation can emit several events; refresh once per burst.
             refreshTimer = window.setTimeout(() => {
               refreshTimer = undefined
-              if (!disposed) setRevision((current) => current + 1)
+              if (!disposed) {
+                setChangedEvents([...pendingEvents])
+                pendingEvents.clear()
+                invalidateApiCache()
+                setRevision((current) => current + 1)
+              }
             }, 100)
           }
           listeners.current.forEach((listener) => listener(event))
@@ -142,8 +156,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo<RealtimeContextValue>(
-    () => ({ status, revision, lastEvent, subscribe }),
-    [status, revision, lastEvent, subscribe],
+    () => ({ status, revision, changedEvents, lastEvent, subscribe }),
+    [status, revision, changedEvents, lastEvent, subscribe],
   )
   return <RealtimeContext.Provider value={value}>{children}</RealtimeContext.Provider>
 }

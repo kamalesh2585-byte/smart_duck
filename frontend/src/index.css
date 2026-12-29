@@ -245,7 +245,8 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at top right, #c64b163d, transparent 60%),
+  background:
+    radial-gradient(ellipse at top right, #c64b163d, transparent 60%),
     linear-gradient(125deg, #20271f, #163b34);
 }
 .hero-action {
@@ -268,7 +269,9 @@
   position: absolute;
   inset: 0;
   z-index: -2;
-  background-image: radial-gradient(ellipse at 70% 25%, #b7633260, transparent 55%), linear-gradient(135deg, #283b30, #17201c);
+  background-image:
+    radial-gradient(ellipse at 70% 25%, #b7633260, transparent 55%),
+    linear-gradient(135deg, #283b30, #17201c);
   background-size: cover;
   background-position: 66% center;
 }
@@ -383,6 +386,188 @@
   }
   .btn {
     min-height: 42px;
+  }
+}
+/* Lightweight workspace arrival: transform-only motion, no loading timer. */
+.journey-loader {
+  --journey-accent: #c64b16;
+  display: grid;
+  place-items: center;
+  min-height: 360px;
+  padding: 28px 16px;
+  color: #242821;
+}
+.journey-loader[data-role='staff'] {
+  --journey-accent: #22715a;
+}
+.journey-loader[data-role='driver'] {
+  --journey-accent: #326b8b;
+}
+.journey-fullscreen {
+  min-height: 100svh;
+  background: #f5f5f0;
+}
+.journey-card {
+  width: min(100%, 420px);
+  text-align: center;
+}
+.journey-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.journey-brand {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+}
+.journey-brand > span {
+  color: var(--journey-accent);
+}
+.journey-destination {
+  padding: 6px 10px;
+  border: 1px solid #dfe4d7;
+  border-radius: 99px;
+  font-size: 10px;
+  color: #687560;
+}
+.journey-scene {
+  position: relative;
+  height: 190px;
+  margin-top: 24px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #e9efe4, #f3f5ef);
+}
+.journey-cloud {
+  position: absolute;
+  width: 48px;
+  height: 8px;
+  background: #fff;
+  border-radius: 99px;
+}
+.journey-cloud-one {
+  top: 32px;
+  left: 28px;
+}
+.journey-cloud-two {
+  top: 55px;
+  left: 130px;
+  width: 32px;
+}
+.journey-warehouse {
+  position: absolute;
+  width: 142px;
+  right: 14px;
+  bottom: 32px;
+}
+.journey-lorry {
+  position: absolute;
+  width: 190px;
+  left: 14%;
+  bottom: 19px;
+  z-index: 1;
+  color: var(--journey-accent);
+  animation: journey-drive 2.4s ease-in-out infinite;
+}
+.journey-lorry svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.journey-chassis {
+  animation: journey-bounce 650ms ease-in-out infinite;
+}
+.journey-wheel {
+  animation: journey-wheel 750ms linear infinite;
+  transform-origin: 0 0;
+}
+.journey-road {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36px;
+  background: #d7dece;
+  border-top: 2px solid #b8c4ab;
+}
+.journey-road span {
+  position: absolute;
+  width: calc(100% + 48px);
+  height: 3px;
+  top: 19px;
+  left: 0;
+  background: repeating-linear-gradient(90deg, #f9faf6 0 24px, transparent 24px 48px);
+  animation: journey-road 650ms linear infinite;
+}
+.journey-title {
+  margin-top: 26px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+.journey-detail {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #727c69;
+}
+.journey-dots {
+  display: inline-block;
+  animation: journey-dots 1.4s ease-in-out infinite;
+}
+.journey-stops {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: #89937f;
+}
+.journey-stops i {
+  width: 30px;
+  height: 1px;
+  background: #d7dece;
+}
+@keyframes journey-drive {
+  0%,
+  100% {
+    transform: translateX(-8px);
+  }
+  50% {
+    transform: translateX(18px);
+  }
+}
+@keyframes journey-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes journey-wheel {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes journey-road {
+  to {
+    transform: translateX(-48px);
+  }
+}
+@keyframes journey-dots {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
   }
 }
 @media (prefers-reduced-motion: reduce) {

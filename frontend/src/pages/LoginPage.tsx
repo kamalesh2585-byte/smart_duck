@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { ArrowRight, Check, Lock, Radio, ScanLine } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { WorkspaceLoader } from '../components/ui/WorkspaceLoader'
 import { DEMO_ACCOUNTS } from '../lib/constants'
 import { ApiError } from '../lib/api'
 import { Alert, BrandMark, Button, Card, Field, Input } from '../components/ui'
@@ -28,6 +29,11 @@ export function LoginPage() {
     } finally {
       setSubmitting(false)
     }
+  }
+
+  if (submitting) {
+    const role = DEMO_ACCOUNTS.find((account) => account.email === email)?.role
+    return <WorkspaceLoader role={role} fullScreen signingIn />
   }
 
   return (

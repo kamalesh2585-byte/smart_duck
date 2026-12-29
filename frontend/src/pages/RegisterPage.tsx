@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { WorkspaceLoader } from '../components/ui/WorkspaceLoader'
 import { ApiError } from '../lib/api'
 import { Alert, BrandMark, Button, Card, Field, Input } from '../components/ui'
 
@@ -46,6 +47,8 @@ export function RegisterPage() {
 
   const update = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) =>
     setForm((current) => ({ ...current, [key]: event.target.value }))
+
+  if (submitting) return <WorkspaceLoader role="driver" fullScreen signingIn />
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-6 py-10 auth-register">

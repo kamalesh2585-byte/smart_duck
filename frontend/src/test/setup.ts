@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest'
+import { invalidateApiCache } from '../lib/api'
 import { cleanup } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 
@@ -66,6 +67,7 @@ vi.stubGlobal(
 
 afterEach(() => {
   cleanup()
+  invalidateApiCache()
   localStorage.clear()
   MockWebSocket.instances = []
 })
